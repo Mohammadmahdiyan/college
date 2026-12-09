@@ -1,0 +1,1563 @@
+@import 'tailwindcss';
+@import './styles/theme.css';
+@import './styles/blog-styles.css';
+@plugin '@tailwindcss/typography';
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../content/**/*.md";
+@source "../src/generated/bodies/*.md";
+
+@keyframes lightbox-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.lightbox-enter {
+  animation: lightbox-enter 180ms ease-out both;
+}
+
+@keyframes editor-step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.editor-step-enter {
+  animation: editor-step-enter 140ms ease-out both;
+}
+
+/* Route-level loading screen (theme aware, CSS only) */
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader-pulse {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.loader-ring {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  border: 4px solid color-mix(in srgb, var(--brand-bright) 22%, transparent);
+  border-top-color: var(--brand-bright);
+  animation: loader-spin 0.9s linear infinite;
+}
+.loader-dot {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 9999px;
+  background: var(--brand-bright);
+  animation: loader-pulse 1.4s ease-in-out infinite;
+}
+
+/* Embed facade hover animation */
+.embed-facade-play {
+  transition: transform 160ms ease;
+}
+.embed-facade:hover .embed-facade-play {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-enter {
+    animation: none;
+  }
+  .editor-step-enter {
+    animation: none;
+  }
+  .loader-ring {
+    animation: none;
+    border-top-color: var(--brand-bright);
+    opacity: 0.7;
+  }
+  .loader-dot {
+    animation: none;
+  }
+  .embed-facade-play {
+    transition: none;
+  }
+  .embed-facade:hover .embed-facade-play {
+    transform: none;
+  }
+}
+
+/* Code highlighting (palette designed for the dark code background used by every style) */
+.hljs-comment,
+.hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-type {
+  color: #ff7b72;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: #a5d6ff;
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet {
+  color: #79c0ff;
+}
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title {
+  color: #d2a8ff;
+}
+.hljs-built_in,
+.hljs-variable,
+.hljs-template-variable {
+  color: #ffa657;
+}
+.hljs-attr,
+.hljs-attribute,
+.hljs-name,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #7ee787;
+}
+.hljs-meta,
+.hljs-deletion {
+  color: #ffa198;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 700;
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+    /* The font-size control scales every rem-based size on the site. */
+    font-size: calc(16px * var(--app-font-scale, 1));
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--app-font-family);
+    font-size: var(--prose-size);
+    line-height: var(--body-line-height);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+  }
+
+  /* Code always keeps a monospace stack, whatever font the user picked. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+}
+
+/* Telegram-style inline Markdown spoiler: ||hidden text|| */
+.spoiler-wrap {
+  position: relative;
+  display: inline;
+}
+.spoiler-cover {
+  position: relative;
+  /* A plain inline box that wraps like the text around it (a <button> is an inline-block with its own font size). */
+  display: inline;
+  max-width: 100%;
+  padding: 0 0.28em;
+  border: 0;
+  border-radius: 0.3em;
+  background: var(--surface-strong);
+  color: var(--text);
+  cursor: pointer;
+  vertical-align: baseline;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.spoiler-cover:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+.spoiler-hidden-text {
+  display: inline;
+  filter: blur(0.48em);
+  opacity: 0.58;
+  user-select: none;
+  transition:
+    filter 180ms ease,
+    opacity 180ms ease;
+}
+.spoiler-cover:hover .spoiler-hidden-text,
+.spoiler-cover:focus-visible .spoiler-hidden-text {
+  filter: blur(0.38em);
+  opacity: 0.72;
+}
+/* The revealed text keeps the very same padding as the cover, so nothing around it moves when it is revealed. */
+.spoiler-revealed {
+  display: inline;
+  padding: 0 0.28em;
+  border-radius: 0.3em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: spoiler-reveal 300ms ease-out both;
+}
+.spoiler-animation-phrase {
+  /* Rendered in a portal on <body>; left/top (viewport px) are set inline from the censored text's position. */
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  font-family: var(--app-font-family);
+  max-width: min(80vw, 28rem);
+  padding: 0.16em 0.55em;
+  border: 1px solid var(--border-light);
+  border-radius: 0.45em;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: spoiler-phrase-float 1.8s ease-out both;
+}
+@keyframes spoiler-reveal {
+  from {
+    opacity: 0.35;
+    filter: blur(0.25em);
+    background-color: var(--surface-strong);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    background-color: transparent;
+  }
+}
+@keyframes spoiler-phrase-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -70%);
+  }
+  10% {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -125%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -145%);
+  }
+}
+.spoiler-dialog-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.58);
+  animation: spoiler-backdrop-in 160ms ease-out both;
+}
+.spoiler-dialog {
+  display: flex;
+  width: min(100%, 23rem);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1.6rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--shadow-card);
+  animation: spoiler-dialog-in 200ms ease-out both;
+}
+.spoiler-dialog-icon {
+  display: grid;
+  width: 3.2rem;
+  height: 3.2rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--brand);
+  font-weight: 800;
+}
+.spoiler-dialog-description {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.spoiler-dialog-actions {
+  display: flex;
+  width: 100%;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.spoiler-dialog-actions button {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.spoiler-yes {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+.spoiler-no {
+  border: 1px solid var(--border-light);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+@keyframes spoiler-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes spoiler-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spoiler-hidden-text,
+  .spoiler-revealed,
+  .spoiler-animation-phrase,
+  .spoiler-dialog-backdrop,
+  .spoiler-dialog {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* حذف کامل کوتیشن‌های خودکار Typography از نقل‌قول‌ها */
+.blog-scope .article-body blockquote::before,
+.blog-scope .article-body blockquote::after,
+.blog-scope .article-body blockquote p::before,
+.blog-scope .article-body blockquote p::after,
+.article-body.prose blockquote::before,
+.article-body.prose blockquote::after,
+.article-body.prose blockquote p::before,
+.article-body.prose blockquote p::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Inline extras written in Markdown text: ((text))(options) and {emoji} */
+.md-mini {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}
+.md-mini[data-size='small'] {
+  font-size: 0.6em;
+}
+.md-mini[data-size='large'] {
+  font-size: 0.9em;
+}
+.md-mini[data-placement='middle'] {
+  vertical-align: middle;
+}
+.md-mini[data-placement='bottom'] {
+  vertical-align: sub;
+}
+/* The sticker sits in the line of text. `margin-block: 0` matters: Tailwind's prose gives every <img> a 2em margin above
+   and below, which pushed a sticker far above the line and made the line taller. */
+.md-emoji {
+  display: inline-block;
+  width: auto;
+  height: 1.4em;
+  margin-block: 0;
+  margin-inline: 0.06em;
+  vertical-align: -0.3em;
+}
+
+/* Text found by a content search is highlighted when the article opens (see src/lib/findInPage.ts) */
+/* It fades out in ten steps: findInPage.ts moves the range from one of these names to the next. */
+::highlight(search-hit) {
+  background-color: rgb(250 204 21 / 0.55);
+  color: inherit;
+}
+::highlight(search-hit-1) {
+  background-color: rgb(250 204 21 / 0.5);
+  color: inherit;
+}
+::highlight(search-hit-2) {
+  background-color: rgb(250 204 21 / 0.44);
+  color: inherit;
+}
+::highlight(search-hit-3) {
+  background-color: rgb(250 204 21 / 0.38);
+  color: inherit;
+}
+::highlight(search-hit-4) {
+  background-color: rgb(250 204 21 / 0.31);
+  color: inherit;
+}
+::highlight(search-hit-5) {
+  background-color: rgb(250 204 21 / 0.25);
+  color: inherit;
+}
+::highlight(search-hit-6) {
+  background-color: rgb(250 204 21 / 0.18);
+  color: inherit;
+}
+::highlight(search-hit-7) {
+  background-color: rgb(250 204 21 / 0.12);
+  color: inherit;
+}
+::highlight(search-hit-8) {
+  background-color: rgb(250 204 21 / 0.07);
+  color: inherit;
+}
+::highlight(search-hit-9) {
+  background-color: rgb(250 204 21 / 0.03);
+  color: inherit;
+}
+
+/* The link icon beside a heading (MarkdownRenderer): a phone has no hover, so it is always faintly there;
+   stories show no such icon (the address would be the page the story is on). */
+@media (hover: none) {
+  .md-heading-link {
+    display: inline-flex !important;
+    opacity: 0.55;
+  }
+}
+.story-md .md-heading-link {
+  display: none !important;
+}
+
+@keyframes article-heading-flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  18%,
+  72% {
+    background-color: color-mix(in srgb, var(--brand-bright) 32%, transparent);
+  }
+}
+.article-heading-flash {
+  animation: article-heading-flash 2s ease-out;
+  border-radius: 0.25rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .article-heading-flash {
+    animation: none;
+    background-color: color-mix(in srgb, var(--brand-bright) 24%, transparent);
+  }
+}
+
+/* Links are told apart by colour only: no underline anywhere in articles (prose adds one by default) */
+.article-body a,
+.article-body a:hover {
+  text-decoration: none;
+}
+
+/* Large text sizes must never push the page sideways on a phone */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+}
+.article-body {
+  overflow-wrap: break-word;
+}
+
+/* "Article not finished yet" notice (IncompleteNotice): tinted card, flipping hourglass, sliding progress line */
+@keyframes wip-flip {
+  0%,
+  55% {
+    transform: rotate(0deg);
+  }
+  80%,
+  100% {
+    transform: rotate(180deg);
+  }
+}
+@keyframes wip-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-bright) 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.7rem transparent;
+  }
+}
+@keyframes wip-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-0.3em);
+    opacity: 1;
+  }
+}
+@keyframes wip-slide {
+  from {
+    inset-inline-start: -40%;
+  }
+  to {
+    inset-inline-start: 100%;
+  }
+}
+
+.wip-notice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+  padding: 1.15rem 1.25rem 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--brand-bright) 30%, var(--border-light));
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-bright) 12%, var(--surface)), var(--surface) 70%);
+}
+.wip-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--brand-bright) 18%, var(--surface));
+  color: var(--brand);
+  animation: wip-ring 2.4s ease-out infinite;
+}
+.wip-icon > svg {
+  animation: wip-flip 2.8s ease-in-out infinite;
+}
+.wip-body {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  min-width: 0;
+}
+.wip-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--text);
+}
+.wip-dots {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+.wip-dots i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 9999px;
+  background: var(--brand);
+  animation: wip-dot 1.2s ease-in-out infinite;
+}
+.wip-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.wip-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.wip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--brand) 35%, transparent);
+  padding-bottom: 0.1rem;
+  transition:
+    border-color 150ms ease,
+    gap 150ms ease;
+}
+.wip-link:hover {
+  border-color: var(--brand);
+  gap: 0.7rem;
+}
+
+.wip-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--brand-bright) 14%, transparent);
+}
+.wip-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, var(--brand-bright), transparent);
+  animation: wip-slide 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wip-icon,
+  .wip-icon > svg,
+  .wip-dots i,
+  .wip-bar::after {
+    animation: none;
+  }
+  .wip-bar::after {
+    inset-inline-start: 30%;
+  }
+}
+
+/* Chat bubbles, drawn like Telegram (ChatBlocks.tsx; src/lib/chat.ts): the question/answer chat of an accordion item and
+   the `::chat` element. Bubbles of one side that follow each other are joined (data-group: single / first / middle /
+   last), the last one has the tail and, when there is an avatar, stands beside it. Colours follow the chosen palette. */
+@keyframes md-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.md-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.9rem 0.6rem;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  /* A soft wallpaper, as behind the messages of a chat */
+  background:
+    radial-gradient(circle at 16% 10%, color-mix(in srgb, var(--brand-bright) 17%, transparent), transparent 42%),
+    radial-gradient(circle at 86% 90%, color-mix(in srgb, var(--info) 14%, transparent), transparent 46%),
+    color-mix(in srgb, var(--brand-bright) 7%, var(--surface-alt));
+}
+.md-chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.md-chat-row[data-group='first'],
+.md-chat-row[data-group='single'] {
+  margin-top: 0.55rem;
+}
+.md-chat > .md-chat-row:first-child {
+  margin-top: 0;
+}
+/* The first side sits on the reading-start side, the second on the other side. */
+.md-chat-question {
+  flex-direction: row;
+}
+.md-chat-answer {
+  flex-direction: row-reverse;
+}
+
+.md-chat-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand));
+  color: var(--brand-contrast);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.md-chat-answer .md-chat-avatar {
+  background: linear-gradient(135deg, var(--info), color-mix(in srgb, var(--info) 62%, black));
+  color: #fff;
+}
+.md-chat-avatar:has(img) {
+  background: var(--surface-strong);
+}
+/* Under the last bubble of a run only: the others keep the room free so the bubbles line up. */
+.md-chat-avatar[data-hidden='true'] {
+  visibility: hidden;
+  background: none;
+}
+
+.md-chat-bubble {
+  position: relative;
+  min-width: 0;
+  max-width: min(100% - 2.9rem, 34rem);
+  padding: 0.4rem 0.75rem 0.5rem;
+  border-radius: 1.05rem;
+  box-shadow: 0 1px 1.5px color-mix(in srgb, black 16%, transparent);
+  text-align: start;
+}
+/* A chat without avatars (a private chat) uses the whole width */
+.md-chat:not(:has(.md-chat-avatar)) .md-chat-bubble {
+  max-width: min(100% - 0.75rem, 34rem);
+}
+.md-chat-question .md-chat-bubble {
+  background: var(--surface);
+}
+.md-chat-answer .md-chat-bubble {
+  background: color-mix(in srgb, var(--brand-bright) 27%, var(--surface));
+}
+
+/* Corners: the side the bubbles of a run are lined up on is squared where two bubbles meet */
+.md-chat-question[data-group='first'] .md-chat-bubble {
+  border-end-start-radius: 0.3rem;
+}
+.md-chat-question[data-group='middle'] .md-chat-bubble {
+  border-start-start-radius: 0.3rem;
+  border-end-start-radius: 0.3rem;
+}
+.md-chat-question[data-group='last'] .md-chat-bubble {
+  border-start-start-radius: 0.3rem;
+  border-end-start-radius: 0.25rem;
+}
+.md-chat-question[data-group='single'] .md-chat-bubble {
+  border-end-start-radius: 0.25rem;
+}
+.md-chat-answer[data-group='first'] .md-chat-bubble {
+  border-end-end-radius: 0.3rem;
+}
+.md-chat-answer[data-group='middle'] .md-chat-bubble {
+  border-start-end-radius: 0.3rem;
+  border-end-end-radius: 0.3rem;
+}
+.md-chat-answer[data-group='last'] .md-chat-bubble {
+  border-start-end-radius: 0.3rem;
+  border-end-end-radius: 0.25rem;
+}
+.md-chat-answer[data-group='single'] .md-chat-bubble {
+  border-end-end-radius: 0.25rem;
+}
+
+/* The tail of the last bubble of a run */
+.md-chat-row[data-group='last'] .md-chat-bubble::after,
+.md-chat-row[data-group='single'] .md-chat-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 0.55rem;
+  height: 0.8rem;
+  background: inherit;
+}
+.md-chat-question .md-chat-bubble::after {
+  inset-inline-start: -0.4rem;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.md-chat-question:dir(rtl) .md-chat-bubble::after {
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.md-chat-answer .md-chat-bubble::after {
+  inset-inline-end: -0.4rem;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.md-chat-answer:dir(rtl) .md-chat-bubble::after {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* The sender: the name of a side, or «سوال ۱» / «جواب ۱». A chat shows the name once, on the first bubble of a run. */
+.md-chat-label {
+  display: block;
+  margin-bottom: 0.05rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brand);
+}
+.md-chat-answer .md-chat-label {
+  color: var(--info);
+}
+.md-chat[data-kind='chat'] .md-chat-row:is([data-group='middle'], [data-group='last']) .md-chat-label {
+  display: none;
+}
+
+.md-chat-text {
+  color: var(--text);
+  font-size: 0.9375rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+/* A single Enter is a line break (Markdown would join the lines) */
+.md-chat-text :is(p, li) {
+  white-space: pre-line;
+}
+.md-chat-text > * {
+  margin: 0;
+}
+.md-chat-text > * + * {
+  margin-top: 0.5rem;
+}
+.md-chat-text :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+.md-chat-text :is(ul) {
+  list-style: disc;
+}
+.md-chat-text :is(ol) {
+  list-style: decimal;
+}
+.md-chat-text img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+/* Pictures, videos and sound inside a bubble: the bubble gets a real width (it would otherwise shrink to the text). */
+.md-chat-bubble:has(video, audio, img, iframe) {
+  width: min(100% - 2.9rem, 24rem);
+}
+.md-chat:not(:has(.md-chat-avatar)) .md-chat-bubble:has(video, audio, img, iframe) {
+  width: min(100% - 0.75rem, 24rem);
+}
+.md-chat-text :is(video, audio, iframe) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+.md-chat-text video {
+  max-height: 60vh;
+  border-radius: var(--radius-sm);
+}
+.md-chat-text > button {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* A quote inside a bubble is a small quoted block like a Telegram reply, not the big quote card of the article */
+.blog-scope .article-body .md-chat-text blockquote.md-quote {
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-inline-start: 3px solid var(--brand);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--brand) 11%, transparent);
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+.blog-scope .article-body .md-chat-text blockquote.md-quote::before,
+.blog-scope .article-body .md-chat-text blockquote.md-quote::after {
+  content: none;
+}
+.md-chat-text :is(.md-quote-rail, .md-quote-icon) {
+  display: none !important;
+}
+.md-chat-text .quote-highlight {
+  line-height: 1.75;
+}
+.md-chat-text .md-quote-item {
+  margin: 0;
+  padding: 0;
+}
+.md-chat-text .md-quote-item + .md-quote-item {
+  margin-top: 0.3rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
+/* The bubbles pop in one after another each time the accordion opens */
+.accordion-item[data-open='true'] .md-chat-row {
+  animation: md-chat-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-item[data-open='true'] .md-chat-row {
+    animation: none;
+  }
+}
+
+/* Headings and quotes copy their section / themselves for Telegram when clicked (TelegramCopy.tsx). */
+.article-lang :is(h2, h3, h4, h5, h6, blockquote)[data-src] {
+  cursor: copy;
+}
+
+/* ───────────── the picture for an article without an image (NoImage.tsx): day and night, each with a little motion */
+.no-image-night {
+  display: none;
+}
+.dark .no-image-day {
+  display: none;
+}
+.dark .no-image-night {
+  display: inline;
+}
+.no-image svg * {
+  transform-box: fill-box;
+}
+.ni-glow {
+  transform-origin: center;
+  animation: ni-breathe 5s ease-in-out infinite;
+}
+.no-image svg .ni-rays {
+  transform-box: view-box;
+  transform-origin: 486px 104px;
+  animation:
+    ni-turn 90s linear infinite,
+    ni-rays-pulse 5s ease-in-out infinite;
+}
+.ni-tree {
+  transform-origin: 50% 100%;
+  animation: ni-sway 4.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.ni-star {
+  animation: ni-twinkle 3.2s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.ni-spark {
+  animation: ni-twinkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.ni-crow-bob {
+  animation: ni-bob 5s ease-in-out infinite;
+}
+/* A cloud or a crow crossing the picture once, from --from to --to, at a constant, very slow pace (NoImage.tsx). */
+.no-image svg .ni-actor {
+  animation-name: ni-cross;
+  animation-timing-function: linear;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+.ni-still-cloud {
+  display: none;
+}
+@keyframes ni-cross {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+.ni-wing {
+  transform-origin: 0% 100%;
+  animation: ni-flap 1.1s ease-in-out infinite;
+}
+@keyframes ni-breathe {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.1);
+  }
+}
+@keyframes ni-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ni-rays-pulse {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.65;
+  }
+}
+@keyframes ni-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes ni-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes ni-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes ni-flap {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50% {
+    transform: rotate(34deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .no-image svg * {
+    animation: none !important;
+  }
+  /* Nothing may cross the sky: two still clouds take its place. */
+  .ni-actor {
+    display: none;
+  }
+  .ni-still-cloud {
+    display: inline;
+  }
+}
+
+/* ───────────── an image that is still loading (ImageWithFallback.tsx): the same picture as for an article without an
+   image, but with a sweep of light over it, a little paler, and a small spinner, so it is clear a picture exists and is coming */
+.no-image {
+  position: relative;
+}
+.no-image-loading svg {
+  filter: saturate(0.7) brightness(1.03);
+}
+.dark .no-image-loading svg {
+  filter: saturate(0.7) brightness(0.92);
+}
+.no-image-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.42) 50%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: no-image-sweep 1.8s ease-in-out infinite;
+}
+.dark .no-image-loading::after {
+  background-image: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.16) 50%, transparent 62%);
+}
+.no-image-spinner {
+  position: absolute;
+  inset-block-end: 0.6rem;
+  inset-inline-end: 0.6rem;
+  width: min(1.3rem, 22%);
+  aspect-ratio: 1;
+  border: 2px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-top-color: var(--brand);
+  border-radius: 9999px;
+  animation: no-image-spin 0.9s linear infinite;
+}
+@keyframes no-image-sweep {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+@keyframes no-image-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .no-image-loading::after,
+  .no-image-spinner {
+    animation: none;
+  }
+}
+
+/* The box under selected article text: copy as a Telegram link / Markdown link / plain text (SelectionCopyMenu.tsx). */
+.selection-menu {
+  position: absolute;
+  z-index: 70;
+  width: min(19rem, calc(100vw - 1rem));
+  transform: translateX(-50%);
+  padding: 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.selection-menu-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+/* A long selection: the «full text» switch sits across from the two link options (rows 2 and 3). */
+.selection-menu-grid[data-long='true'] {
+  grid-template-columns: 1fr auto;
+}
+.selection-menu-grid[data-long='true'] .selection-menu-item {
+  grid-column: 1;
+}
+.selection-menu-grid[data-long='true'] .selection-menu-plain {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.selection-menu-item,
+.selection-menu-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.selection-menu-item:hover,
+.selection-menu-switch:hover,
+.selection-menu-item:focus-visible,
+.selection-menu-switch:focus-visible {
+  background: var(--surface-alt);
+  outline: none;
+}
+.selection-menu-switch {
+  grid-column: 2;
+  grid-row: 2 / 5;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  border-inline-start: 1px solid var(--border-light);
+  border-radius: 0;
+  font-size: 0.75rem;
+}
+.selection-menu-switch-track {
+  display: inline-flex;
+  width: 2rem;
+  height: 1.1rem;
+  padding: 2px;
+  border-radius: 9999px;
+  background: var(--border-strong);
+  transition: background 150ms ease;
+}
+.selection-menu-switch[aria-checked='true'] .selection-menu-switch-track {
+  background: var(--brand);
+}
+.selection-menu-switch-thumb {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 9999px;
+  background: #fff;
+  transition: transform 150ms ease;
+}
+.selection-menu-switch[aria-checked='true'] .selection-menu-switch-thumb {
+  transform: translateX(0.9rem);
+}
+[dir='rtl'] .selection-menu-switch[aria-checked='true'] .selection-menu-switch-thumb {
+  transform: translateX(-0.9rem);
+}
+@media print {
+  .selection-menu {
+    display: none;
+  }
+}
+
+/* ───────────── daily story (header ring + viewer), see src/components/Stories.tsx ───────────── */
+.story-ring {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 2.5px;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: conic-gradient(from 200deg, var(--brand-bright), var(--brand), var(--brand-dark), var(--brand-bright));
+  transition: transform 150ms ease;
+}
+.story-ring:hover {
+  transform: scale(1.06);
+}
+.story-ring[data-seen='true'] {
+  background: var(--border-strong);
+}
+.story-ring-inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--surface);
+  border-radius: 9999px;
+  background: var(--surface-strong);
+  color: var(--brand);
+  font-weight: 800;
+}
+
+.story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: rgb(0 0 0 / 0.86);
+  backdrop-filter: blur(6px);
+  animation: story-fade 180ms ease-out both;
+}
+.story-nav {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+.story-nav:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.28);
+}
+.story-nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .story-nav {
+    display: none;
+  }
+}
+
+.story-stage {
+  --story-ink: var(--text);
+  --story-ink-soft: color-mix(in srgb, var(--text) 24%, transparent);
+  --story-top: var(--surface);
+  position: relative;
+  width: min(100vw, 26rem);
+  height: min(100dvh, 46rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  animation: story-pop 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.story-stage[data-tone='dark'] {
+  --story-ink: #fff;
+  --story-ink-soft: rgb(255 255 255 / 0.35);
+  --story-top: #000;
+  background: #000;
+  color: #fff;
+}
+@media (max-width: 520px) {
+  .story-stage {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+.story-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A long story scrolls: smooth, with a soft fade where the text goes under the header and off the bottom. */
+.story-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 5.25rem 1.4rem 3rem;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 30%, transparent) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 3.6rem, #000 5.4rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent 3.6rem, #000 5.4rem, #000 calc(100% - 2rem), transparent);
+}
+.story-scroll:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--info);
+}
+.story-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.story-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+}
+.story-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+/* Short stories sit in the middle; long ones start at the top and scroll. */
+.story-scroll {
+  overflow-x: hidden;
+}
+/* Nothing in a story scrolls sideways: text wraps to the card's width, long words / links break, code and tables fit. */
+.story-md {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  align-content: safe center;
+  gap: 1rem;
+  background: transparent;
+  text-align: start;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.story-md * {
+  min-width: 0;
+  max-width: 100%;
+}
+.story-md :is(pre, code) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.story-md .overflow-x-auto,
+.story-md pre {
+  overflow-x: hidden;
+}
+.story-md table {
+  width: 100%;
+  table-layout: fixed;
+}
+.story-md :is(td, th) {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.story-md :is(video, iframe, svg, canvas) {
+  max-width: 100%;
+}
+.story-md .article-body {
+  font-size: 1rem;
+}
+.story-md img {
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.story-kicker {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.story-cta {
+  justify-self: center;
+  margin-top: 0.75rem;
+  padding: 0.7rem 1.6rem;
+  border-radius: 9999px;
+  background: var(--brand);
+  color: var(--brand-contrast);
+  font-weight: 800;
+  text-decoration: none;
+}
+.story-skeleton {
+  display: grid;
+  gap: 0.7rem;
+}
+.story-skeleton span {
+  display: block;
+  height: 0.9rem;
+  border-radius: 0.4rem;
+  background: var(--surface-strong);
+  animation: story-pulse 1.2s ease-in-out infinite;
+}
+.story-skeleton span:nth-child(2) {
+  width: 85%;
+}
+.story-skeleton span:nth-child(3) {
+  width: 60%;
+}
+
+.story-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem 1.6rem;
+  color: var(--story-ink);
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--story-top) 92%, transparent) 55%, transparent);
+}
+.story-stage[data-tone='dark'] .story-top {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent);
+}
+.story-bars {
+  display: flex;
+  gap: 0.25rem;
+}
+.story-bar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--story-ink-soft);
+}
+.story-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--story-ink);
+}
+.story-bar-run {
+  width: 0;
+  animation: story-progress linear forwards;
+}
+.story-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.story-head-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--story-ink-soft);
+  font-weight: 800;
+}
+.story-head-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.story-head-meta {
+  flex: 1;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.story-close {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--story-ink);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.story-close:hover {
+  background: var(--story-ink-soft);
+}
+
+@keyframes story-progress {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes story-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes story-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes story-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-overlay,
+  .story-stage {
+    animation: none;
+  }
+  .story-ring {
+    transition: none;
+  }
+  .story-scroll {
+    scroll-behavior: auto;
+  }
+}
