@@ -63,7 +63,7 @@ async function takeSnapshots(): Promise<Snapshot> {
 }
 
 function isTrackedArticle(collection: Collection, slug: string): boolean {
-  const result = spawnSync('git', ['ls-files', '--error-unmatch', '--', `content/${collection.id}/${slug}/index.md`], {
+  const result = spawnSync('git', ['ls-files', '--error-unmatch', '--', collection.id === 'media' ? `content/${slug}/index.md` : `content/${collection.id}/${slug}/index.md`], {
     cwd: projectRoot,
     stdio: 'ignore',
     shell: process.platform === 'win32',

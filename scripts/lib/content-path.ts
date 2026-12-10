@@ -1,6 +1,14 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 
+/** Folders directly inside content/ that are not semesters (site data, books, stories). */
+export const RESERVED_CONTENT_FOLDERS = new Set(['folder-pages', 'books', 'media', 'story'])
+
+function isSkippedChild(root: string, directory: string, name: string): boolean {
+  if (name === 'story' || name.startsWith('.')) return true
+  return directory === root && path.basename(root) === 'content' && RESERVED_CONTENT_FOLDERS.has(name)
+}
+
 export function articlePathSlug(root: string, directory: string): string {
   return path.relative(root, directory).split(path.sep).join('/')
 }
@@ -25,7 +33,7 @@ export async function discoverContentDirectories(root: string): Promise<string[]
     if (directory !== root) found.push(directory)
     if (entries.some((entry) => entry.isFile() && entry.name === 'index.md')) return
     for (const entry of entries
-      .filter((item) => item.isDirectory() && item.name !== 'story')
+      .filter((item) => item.isDirectory() && !isSkippedChild(root, directory, item.name))
       .sort((a, b) => a.name.localeCompare(b.name))) {
       await walk(path.join(directory, entry.name))
     }
@@ -48,7 +56,7 @@ export async function discoverArticleDirectories(root: string): Promise<string[]
       return
     }
     for (const entry of entries
-      .filter((item) => item.isDirectory() && item.name !== 'story')
+      .filter((item) => item.isDirectory() && !isSkippedChild(root, directory, item.name))
       .sort((a, b) => a.name.localeCompare(b.name))) {
       await walk(path.join(directory, entry.name))
     }

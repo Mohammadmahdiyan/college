@@ -35,7 +35,7 @@ export const storyStateFile = path.join(projectRoot, 'content', 'story-state.jso
 const storyMediaRoot = path.join(projectRoot, 'public', 'story-media')
 export const storyDirectories: Record<StoryScope, string> = {
   home: storyRoot,
-  media: path.join(projectRoot, 'content', 'media', 'story'),
+  media: path.join(projectRoot, 'content', 'story'),
   books: path.join(projectRoot, 'content', 'books', 'story'),
 }
 export const storyLegacyStateFiles = {

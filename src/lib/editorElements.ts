@@ -9,7 +9,7 @@ import { videoLinkHash } from './videoLink.ts'
  * (`media`): a file is put next to `index.md` in the zip and written as `./name`.
  */
 
-export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'media' | 'medias' | 'article' | 'emoji' | 'emojis'
+export type FieldType = 'text' | 'textarea' | 'number' | 'select' | 'checkbox' | 'media' | 'medias' | 'article' | 'emoji' | 'emojis' | 'math'
 
 export interface Field {
   name: string
@@ -37,7 +37,7 @@ export type ElementAction =
   /** Asks for the fields, then inserts what `build` returns. */
   | { type: 'dialog'; fields: readonly Field[]; build: (values: Values) => string }
 
-export type GroupId = 'text' | 'heading' | 'block' | 'link' | 'media' | 'embed' | 'structure'
+export type GroupId = 'text' | 'math' | 'heading' | 'block' | 'link' | 'media' | 'embed' | 'structure'
 
 export interface EditorElement {
   id: string
@@ -49,6 +49,7 @@ export interface EditorElement {
 
 export const GROUP_LABELS: Record<GroupId, string> = {
   text: 'متن',
+  math: 'فرمول',
   heading: 'عنوان',
   block: 'بلوک',
   link: 'لینک',
@@ -89,7 +90,60 @@ const linkTo = (kind: string, url: string, article: string, heading: string): st
 
 // ───────────────────────────── the elements
 
+const mathOnly = (latex: string): string => latex.trim().replace(/\$/g, '\\$')
+
 export const EDITOR_ELEMENTS: readonly EditorElement[] = [
+  // ── math (MathLive editor → LaTeX, rendered by MathJax)
+  {
+    id: 'math-inline',
+    group: 'math',
+    label: 'فرمول داخل خط',
+    hint: '$x^2$',
+    action: {
+      type: 'dialog',
+      fields: [{ name: 'latex', label: 'فرمول', type: 'math', required: true, hint: 'از دکمه‌های نماد استفاده کنید یا مستقیم تایپ کنید.' }],
+      build: (v) => `$${mathOnly(v.latex)}$`,
+    },
+  },
+  {
+    id: 'math-block',
+    group: 'math',
+    label: 'فرمول جدا (وسط‌چین)',
+    hint: '$$…$$',
+    action: {
+      type: 'dialog',
+      fields: [{ name: 'latex', label: 'فرمول', type: 'math', required: true }],
+      build: (v) => `\n$$\n${mathOnly(v.latex)}\n$$\n`,
+    },
+  },
+  {
+    id: 'math-latex',
+    group: 'math',
+    label: 'کد LaTeX دستی',
+    hint: '$…$',
+    action: { type: 'wrap', before: '$', after: '$', placeholder: '\\frac{a}{b}' },
+  },
+  {
+    id: 'math-aligned',
+    group: 'math',
+    label: 'چند خط هم‌تراز',
+    hint: 'aligned',
+    action: { type: 'snippet', text: '\n$$\n\\begin{aligned}\nf(x) &= x^2 + 2x + 1 \\\\\n&= (x+1)^2\n\\end{aligned}\n$$\n' },
+  },
+  {
+    id: 'math-matrix',
+    group: 'math',
+    label: 'ماتریس',
+    hint: 'bmatrix',
+    action: { type: 'snippet', text: '\n$$\nA = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}\n$$\n' },
+  },
+  {
+    id: 'math-cases',
+    group: 'math',
+    label: 'تابع چندضابطه‌ای',
+    hint: 'cases',
+    action: { type: 'snippet', text: '\n$$\nf(x) = \\begin{cases} x^2 & x \\geq 0 \\\\ -x & x < 0 \\end{cases}\n$$\n' },
+  },
   // ── text
   { id: 'bold', group: 'text', label: 'پررنگ', hint: '**متن**', action: { type: 'wrap', before: '**', after: '**', placeholder: 'متن پررنگ' } },
   { id: 'italic', group: 'text', label: 'کج', hint: '*متن*', action: { type: 'wrap', before: '*', after: '*', placeholder: 'متن کج' } },

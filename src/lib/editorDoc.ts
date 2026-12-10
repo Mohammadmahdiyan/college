@@ -252,7 +252,7 @@ export interface ExportInput {
 
 /** `content/<collection>/<folders…>/<folder>` */
 export const articleDirectory = (input: Pick<ExportInput, 'collection' | 'path' | 'folder'>): string =>
-  ['content', input.collection, ...input.path, input.folder].join('/')
+  ['content', ...(input.collection === 'media' ? [] : [input.collection]), ...input.path, input.folder].join('/')
 
 export interface BookPageDraft {
   number: number

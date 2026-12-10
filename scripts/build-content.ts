@@ -182,7 +182,10 @@ async function collectMediaFiles(directory: string): Promise<MediaFile[]> {
   const collected: MediaFile[] = []
 
   async function walk(currentDirectory: string): Promise<void> {
-    const entries = await readdir(currentDirectory, { withFileTypes: true })
+    const entries = await readdir(currentDirectory, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return []
+      throw error
+    })
     for (const entry of entries) {
       const entryPath = path.join(currentDirectory, entry.name)
       if (entry.isDirectory()) {

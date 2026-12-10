@@ -6,6 +6,7 @@ import { checkboxClassName, controlClassName } from './ui.styles'
 import { normalizeDoubleClickSelection } from './textSelection'
 import { EditorSelectionToolbar } from './EditorSelectionToolbar'
 import { emojiFiles, runtimeEmojiUrl } from '../../lib/emojiRegistry'
+import { MathFieldInput } from './MathFieldInput'
 
 export interface ArticleOption {
   /** `/media/slug` or `/books/slug`: what a link to the article starts with. */
@@ -241,6 +242,7 @@ export function ElementDialog({
 
     return (
       <FormField key={field.name} label={field.label} htmlFor={id} hint={field.hint} required={required}>
+        {field.type === 'math' && <MathFieldInput id={id} value={value} onChange={(latex) => set(field.name, latex)} />}
         {field.type === 'textarea' && (
           <textarea
             id={id}

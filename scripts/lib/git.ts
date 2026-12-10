@@ -6,7 +6,7 @@ import type { CollectionId } from './collections.ts'
 import type { StoryScope } from '../../src/lib/story.ts'
 
 function pathsFor(slugs: string[], collection: CollectionId): string[] {
-  return [`content/${collection}.json`, ...[...new Set(slugs)].map((slug) => `content/${collection}/${slug}`)]
+  return [`content/${collection}.json`, ...[...new Set(slugs)].map((slug) => (collection === 'media' ? `content/${slug}` : `content/${collection}/${slug}`))]
 }
 
 /** Quotes one argument for a Windows shell (Node does not: it only joins the arguments with spaces). */
@@ -40,7 +40,7 @@ export function pushBlogChanges(commitMessage: string, slugs: string[], collecti
 
 /** Commit and push only one scope's story folder and the unified state file. */
 export function pushStoryChanges(commitMessage: string, scope: StoryScope = 'home'): boolean {
-  const folder = scope === 'home' ? 'story' : `content/${scope}/story`
+  const folder = scope === 'home' ? 'story' : scope === 'media' ? 'content/story' : `content/${scope}/story`
   return pushPaths(commitMessage, [folder, 'content/story-state.json'], `${scope} story`)
 }
 

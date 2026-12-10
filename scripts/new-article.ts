@@ -16,11 +16,11 @@ function usage(message: string): never {
 }
 
 const relativeSlug = (slug ?? '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
-if (!relativeSlug || relativeSlug.split('/').some((part) => !/^[a-z0-9][a-z0-9_-]*$/.test(part)))
+if (!relativeSlug || relativeSlug.split('/').some((part) => !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(part)))
   usage('A URL-safe folder path is required.')
 if (!title) usage('A title is required.')
 
-const directory = path.join(projectRoot, 'content', 'media', ...relativeSlug.split('/'))
+const directory = path.join(projectRoot, 'content', ...relativeSlug.split('/'))
 const file = path.join(directory, 'index.md')
 
 const template = `---

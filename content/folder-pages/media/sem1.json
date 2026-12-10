@@ -1,0 +1,39 @@
+{
+  "title": "",
+  "subtitle": "",
+  "searchLabel": "عنوان را جست‌وجو کنید؛ برای متن: محتوا::عبارت",
+  "listHeading": "",
+  "emptyMessage": "",
+  "folders": [
+    {
+      "slug": "basicMath",
+      "title": "",
+      "caption": "",
+      "image": ""
+    },
+    {
+      "slug": "basicPhysics",
+      "title": "",
+      "caption": "",
+      "image": ""
+    },
+    {
+      "slug": "calculus1",
+      "title": "",
+      "caption": "",
+      "image": ""
+    },
+    {
+      "slug": "english",
+      "title": "",
+      "caption": "",
+      "image": ""
+    },
+    {
+      "slug": "statistics",
+      "title": "",
+      "caption": "",
+      "image": ""
+    }
+  ]
+}

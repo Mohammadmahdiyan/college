@@ -23,7 +23,7 @@ import { normalizeSources, type SourceItem } from '../../src/lib/sources.ts'
 import { validateCoverEmbed, validateDir, validateLang } from './validators.ts'
 
 export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const blogRoot = path.join(projectRoot, 'content', 'media')
+export const blogRoot = path.join(projectRoot, 'content')
 export const datesFile = path.join(projectRoot, 'content', 'media.json')
 
 /** Folders that start with `_` are test blogs: shown in development only, never built for production. */
@@ -33,9 +33,9 @@ export function isTestFolder(name: string): boolean {
 
 /** The folder name is the URL: lowercase letters, digits, `-` and `_` only. */
 export function validateFolderName(name: string): string {
-  if (!/^_?[a-z0-9][a-z0-9_-]*$/.test(name)) {
+  if (!/^_?[A-Za-z0-9][A-Za-z0-9_-]*$/.test(name)) {
     throw new Error(
-      `folder name "${name}" is not URL-safe: use only lowercase a-z, 0-9, "-" and "_" (folder segments are part of the category route). Rename the folder and try again.`,
+      `folder name "${name}" is not URL-safe: use only a-z, A-Z, 0-9, "-" and "_" (folder segments are part of the category route). Rename the folder and try again.`,
     )
   }
   return name

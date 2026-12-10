@@ -48,6 +48,7 @@ import { AudioDirective, Gallery, MarkdownImage, MarkdownVideo, VideoDirective }
 import { RawIframe, SafeEmbed } from './mdx/SafeEmbed'
 import { Source } from './mdx/Source'
 import { Emoji, Mini } from './mdx/InlineExtras'
+import { MathBlock } from './mdx/MathBlock'
 import { ChatMessage, ChatThread } from './mdx/ChatBlocks'
 import { normalizeDirectiveFences } from '../lib/directives'
 import { QUOTE_EXPAND_EVENT, normalizeQuotes } from '../lib/quotes'
@@ -753,6 +754,7 @@ const markdownComponents: MarkdownComponents = {
   td: TableCell,
   hr: HorizontalRule,
   'mdx-divider': Divider,
+  'mdx-math': MathBlock,
   img: MarkdownImage,
   video: MarkdownVideo,
   audio: AudioDirective,

@@ -25,7 +25,7 @@ export interface Collection {
 export const collections: Record<CollectionId, Collection> = {
   media: {
     id: 'media',
-    root: path.join(projectRoot, 'content', 'media'),
+    root: path.join(projectRoot, 'content'),
     datesFile: path.join(projectRoot, 'content', 'media.json'),
     mediaDir: 'content-media',
     files: {

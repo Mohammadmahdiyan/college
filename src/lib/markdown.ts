@@ -4,6 +4,7 @@ import rehypeReact, { type Options as RehypeReactOptions } from 'rehype-react'
 import rehypeSlug from 'rehype-slug'
 import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified, type Plugin } from 'unified'
@@ -49,6 +50,7 @@ type MarkdownComponents = NonNullable<RehypeReactOptions['components']> & {
     emojiFile?: string
     emojiLiteral?: string
   }>
+  'mdx-math'?: import('react').ComponentType<{ display?: string; tex?: string }>
   'mdx-divider'?: import('react').ComponentType<{ children?: import('react').ReactNode; id?: string }>
   'mdx-spoiler'?: import('react').ComponentType<{
     children?: import('react').ReactNode
@@ -320,6 +322,38 @@ function removeUnsafeMarkup(parent: Parent): void {
 
 const rehypeStripUnsafe = () => (tree: Root) => removeUnsafeMarkup(tree)
 
+function hastText(node: Node): string {
+  if ('value' in node && typeof node.value === 'string') return node.value
+  if ('children' in node && Array.isArray(node.children)) return (node.children as Node[]).map(hastText).join('')
+  return ''
+}
+
+function mathKind(node: Node): 'inline' | 'display' | null {
+  if (node.type !== 'element' || (node as { tagName?: string }).tagName !== 'code') return null
+  const className = (node as { properties?: { className?: unknown } }).properties?.className
+  const classes = Array.isArray(className) ? className.map(String) : typeof className === 'string' ? className.split(/\s+/) : []
+  if (classes.includes('math-display')) return 'display'
+  if (classes.includes('math-inline')) return 'inline'
+  return null
+}
+
+/** `$…$` / `$$…$$` (remark-math) → `<mdx-math>`, rendered by MathJax (better-react-mathjax). */
+const rehypeMath = () => (tree: Root) => {
+  visit(tree, 'element', (node, index, parent) => {
+    if (index === undefined || !parent) return
+    let target: Node = node
+    if (node.tagName === 'pre' && node.children.length === 1 && mathKind(node.children[0]) === 'display') target = node.children[0]
+    const kind = mathKind(target)
+    if (!kind) return
+    parent.children[index] = {
+      type: 'element',
+      tagName: 'mdx-math',
+      properties: { display: kind === 'display' ? 'block' : 'inline', tex: hastText(target).trim() },
+      children: [],
+    }
+  })
+}
+
 /** Turns Telegram-style ||spoilers|| into a safe React component in Markdown text. */
 const remarkSpoilers: Plugin<[], MdastRoot> = () => (tree) => {
   visit(tree, 'textDirective', (node, index, parent) => {
@@ -539,6 +573,7 @@ export function createMarkdownProcessor(components: MarkdownComponents) {
   return unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkMath)
     .use(remarkDirective)
     .use(remarkSpoilers)
     .use(remarkDividers)
@@ -554,6 +589,7 @@ export function createMarkdownProcessor(components: MarkdownComponents) {
     .use(remarkBlockSelect)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
+    .use(rehypeMath)
     .use(rehypeSlug)
     .use(rehypeStripUnsafe)
     .use(rehypeReact, { Fragment, jsx, jsxs, components })

@@ -26,7 +26,7 @@ const templateRoot = collection.templateDir
 const testSlug = collection.testSlug
 const testDirectory = path.join(blogRoot, testSlug)
 const npmName = (name: string) => (isBook ? `${name}Book` : `${name}Media`)
-const collectionPath = `content/${collection.id}`
+const collectionPath = collection.id === 'media' ? 'content' : `content/${collection.id}`
 
 function fail(message: string): never {
   console.error(`✖ ${message}`)
@@ -36,7 +36,7 @@ function fail(message: string): never {
 function parseSlug(raw: string): string {
   const target = raw.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
   const segments = target.split('/')
-  if (!target || segments.some((segment) => !/^[a-z0-9][a-z0-9_-]*$/.test(segment) || segment.startsWith('_'))) {
+  if (!target || segments.some((segment) => !/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(segment) || segment.startsWith('_'))) {
     fail('Folder paths must use lowercase a-z, numbers, hyphens and underscores, and must not start with _.')
   }
   return target
