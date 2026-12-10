@@ -24,29 +24,33 @@ export function MathFieldInput({ value, onChange, id }: { value: string; onChang
 
   useEffect(() => {
     let cancelled = false
+    let field: MathFieldElement | null = null
     void import('mathlive').then(({ MathfieldElement }) => {
       if (cancelled || !hostRef.current) return
       MathfieldElement.fontsDirectory = 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts'
       MathfieldElement.soundsDirectory = null
-      const field = new MathfieldElement() as unknown as MathFieldElement
-      field.setAttribute('dir', 'ltr')
-      field.setAttribute('aria-label', 'فرمول')
-      field.style.width = '100%'
-      field.style.minHeight = '3rem'
-      field.style.fontSize = '1.25rem'
-      field.style.padding = '0.5rem'
-      field.style.borderRadius = 'var(--radius-md)'
-      field.style.border = '1px solid var(--border)'
-      field.style.background = 'var(--surface)'
-      field.style.color = 'var(--text)'
-      field.value = value
-      field.addEventListener('input', () => onChangeRef.current(field.value))
-      hostRef.current.replaceChildren(field)
-      fieldRef.current = field
+      field = new MathfieldElement() as unknown as MathFieldElement
+      const mathField = field
+      mathField.setAttribute('dir', 'ltr')
+      mathField.setAttribute('aria-label', 'فرمول')
+      mathField.style.width = '100%'
+      mathField.style.minHeight = '3rem'
+      mathField.style.fontSize = '1.25rem'
+      mathField.style.padding = '0.5rem'
+      mathField.style.borderRadius = 'var(--radius-md)'
+      mathField.style.border = '1px solid var(--border)'
+      mathField.style.background = 'var(--surface)'
+      mathField.style.color = 'var(--text)'
+      mathField.value = value
+      mathField.addEventListener('input', () => onChangeRef.current(mathField.value))
+      hostRef.current.replaceChildren(mathField)
+      fieldRef.current = mathField
       setReady(true)
     })
     return () => {
       cancelled = true
+      field?.remove()
+      if (fieldRef.current === field) fieldRef.current = null
     }
     // The field is created once; later value changes come from it or from the palette below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -71,9 +75,11 @@ export function MathFieldInput({ value, onChange, id }: { value: string; onChang
 
   return (
     <div className="grid gap-3">
-      <div ref={hostRef} id={id} dir="ltr" className="min-h-12">
-        {!ready && <span className="text-sm text-[var(--text-secondary)]">در حال بارگذاری ویرایشگر فرمول…</span>}
-      </div>
+      {/* The host div must never have React children: the MathLive field is inserted into it
+          imperatively (replaceChildren above), so React removing a child it rendered here
+          would throw NotFoundError from removeChild. The loading hint lives outside it. */}
+      <div ref={hostRef} id={id} dir="ltr" className="min-h-12" />
+      {!ready && <span className="text-sm text-[var(--text-secondary)]">در حال بارگذاری ویرایشگر فرمول…</span>}
 
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="دسته نمادها">
         {MATH_SYMBOL_GROUPS.map((item) => (
