@@ -6,7 +6,8 @@
   "listHeading": "ترم‌های تحصیلی",
   "items": [
     {
-      "collection": "sem1",
+      "collection": "media",
+      "folder": "sem1",
       "title": "ترم اول",
       "caption": "درس‌ها و جلسات ترم اول",
       "image": ""

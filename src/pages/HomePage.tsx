@@ -35,6 +35,8 @@ interface FolderPageData {
 
 interface HomeCardData {
   collection: CollectionId
+  /** Optional folder inside the collection, e.g. "sem1" → /media/sem1. Omit for the collection root. */
+  folder?: string
   title: string
   caption: string
   image: string
@@ -457,6 +459,20 @@ export function HomePage({
 
 export function GlobalHomePage() {
   usePageMeta({ title: homeContent.title, description: homeContent.subtitle })
+  // `content/home.json` is cast to HomePageContent, so a typo there (e.g. collection "sem1")
+  // reaches runtime unchecked. Skip unknown collections instead of crashing the whole page.
+  const homeCards = homeContent.items.flatMap((item) => {
+    const collection = siteCollections[item.collection]
+    if (!collection) {
+      console.warn(
+        `content/home.json: unknown collection "${item.collection}" for card "${item.title}"; card skipped. Valid collections: ${Object.keys(siteCollections).join(', ')}.`,
+      )
+      return []
+    }
+    const folder = item.folder?.replace(/^\/+|\/+$/g, '')
+    const href = folder ? `${collection.route}/${folder}` : collection.route
+    return [{ item, href }]
+  })
   return (
     <main id="main-content" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
       <section className="mb-10 text-center sm:mb-14">
@@ -481,14 +497,13 @@ export function GlobalHomePage() {
             {homeContent.listHeading}
           </h2>
         </div>
-        {homeContent.items.length > 0 ? (
+        {homeCards.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {homeContent.items.map((item) => {
-              const route = siteCollections[item.collection].route
+            {homeCards.map(({ item, href }) => {
               return (
                 <ListingCard
-                  key={item.collection}
-                  href={route}
+                  key={href}
+                  href={href}
                   title={item.title}
                   description={item.caption}
                   ariaLabel={item.title}
