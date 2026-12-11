@@ -18,7 +18,7 @@ describe('follow-up messages', () => {
 
 describe('telegramUsername', () => {
   it('reads the username from the first Telegram link', () => {
-    expect(telegramUsername([{ href: 'https://example.com/x' }, { href: 'https://t.me/Rasoolallah_s_is_best' }])).toBe('Rasoolallah_s_is_best')
+    expect(telegramUsername([{ href: 'https://example.com/x' }, { href: 'https://t.me/MohammadMahdiyan' }])).toBe('MohammadMahdiyan')
     expect(telegramUsername([{ href: 'https://telegram.me/some_user/' }])).toBe('some_user')
   })
 

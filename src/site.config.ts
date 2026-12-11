@@ -46,7 +46,7 @@ const siteConfig: SiteConfig = {
   ],
   social: [
     {
-      href: 'https://t.me/Rasoolallah_s_is_best',
+      href: 'https://t.me/MohammadMahdiyan',
       label: 'تلگرام من',
     },
   ],
