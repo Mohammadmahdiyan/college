@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { Minus, Plus, Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Magnet, Minus, Plus, Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { Button, Modal } from '../components/editor/ui'
 import { checkboxClassName, controlClassName } from '../components/editor/ui.styles'
 import {
+  AUTO_COLOR,
   defaultFunction,
   defaultPoint,
   defaultShape,
@@ -22,7 +23,22 @@ import {
 } from './model'
 import { CartesianChart, type ChartTool } from './CartesianChart'
 import { compileExpression, hasVisibleValues, sampleExpression } from './expression'
-import { formatNumber, zoomView } from './geometry'
+import { formatNumber, zoomView, DEFAULT_SNAP, SNAP_STEP_OPTIONS, type SnapSettings } from './geometry'
+import { darkChartTheme, lightChartTheme, useEffectiveDark } from './theme'
+import { parseQuickInput, quickLineLabel } from './quickAdd'
+
+const SNAP_STORAGE_KEY = 'college:cartesian-snap'
+
+function loadSnapSettings(): SnapSettings {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SNAP_STORAGE_KEY) ?? '') as Partial<SnapSettings>
+    const step = SNAP_STEP_OPTIONS.includes(parsed.step as (typeof SNAP_STEP_OPTIONS)[number]) ? (parsed.step as number) : DEFAULT_SNAP.step
+    const radiusPx = typeof parsed.radiusPx === 'number' && Number.isFinite(parsed.radiusPx) ? Math.min(30, Math.max(4, parsed.radiusPx)) : DEFAULT_SNAP.radiusPx
+    return { enabled: parsed.enabled !== false, step, radiusPx }
+  } catch {
+    return DEFAULT_SNAP
+  }
+}
 
 type PanelTab = 'grid' | 'points' | 'shapes' | 'functions'
 
@@ -106,28 +122,60 @@ function TextInput({ label, value, onChange, dir = 'rtl', placeholder }: { label
   )
 }
 
-function ColorInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function ColorInput({ label, value, onChange, disabled = false, displayValue }: { label: string; value: string; onChange: (value: string) => void; disabled?: boolean; displayValue?: string }) {
   const hex = /^#[0-9a-f]{6}$/i.test(value) ? value : '#334155'
   return (
     <Field label={label}>
-      <span className="flex items-center gap-2">
+      <span className={clsx('flex items-center gap-2', disabled && 'opacity-60')}>
         <input
           type="color"
           aria-label={label}
           value={hex}
+          disabled={disabled}
           onChange={(event) => onChange(sanitizeColor(event.target.value, hex))}
-          className="h-10 w-12 shrink-0 cursor-pointer rounded border border-[var(--border-strong)] bg-[var(--surface)]"
+          className="h-10 w-12 shrink-0 cursor-pointer rounded border border-[var(--border-strong)] bg-[var(--surface)] disabled:cursor-not-allowed"
         />
         <input
           type="text"
           dir="ltr"
           aria-label={`${label} (کد رنگ)`}
-          value={value}
+          value={displayValue ?? value}
+          readOnly={disabled}
           onChange={(event) => onChange(event.target.value)}
           className={controlClassName}
         />
       </span>
     </Field>
+  )
+}
+
+/**
+ * A colour that may either follow the site theme (stored as `auto`) or be a fixed user choice. The custom colour is
+ * never rewritten by a theme switch; the user opts back into the theme with one checkbox.
+ */
+function ThemeColorInput({ label, value, fallback, onChange }: { label: string; value: string; fallback: string; onChange: (value: string) => void }) {
+  const auto = value.trim().toLowerCase() === AUTO_COLOR
+  const described = auto ? `${label} — دنبالهٔ تم` : label
+  return (
+    <div className="grid gap-1">
+      <ColorInput
+        label={described}
+        value={auto ? fallback : value}
+        displayValue={auto ? fallback : value}
+        disabled={auto}
+        onChange={(next) => onChange(sanitizeColor(next, fallback))}
+      />
+      <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--text-secondary)]">
+        <input
+          type="checkbox"
+          className={checkboxClassName}
+          checked={auto}
+          aria-label={`${label} — پیروی از تم`}
+          onChange={(event) => onChange(event.target.checked ? AUTO_COLOR : fallback)}
+        />
+        <span>پیروی از تم (روشن/تیره)</span>
+      </label>
+    </div>
   )
 }
 
@@ -195,7 +243,21 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
   const [tool, setTool] = useState<ChartTool>('select')
   const [pendingPoint, setPendingPoint] = useState<Coordinate | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [snap, setSnap] = useState<SnapSettings>(loadSnapSettings)
+  const [quickInput, setQuickInput] = useState('')
+  const [quickError, setQuickError] = useState<string | null>(null)
+  const [confirmClearAll, setConfirmClearAll] = useState(false)
+  const dark = useEffectiveDark()
+  const chartTheme = dark ? darkChartTheme : lightChartTheme
   const initialView = useRef<ChartView>(normalizeChartData(initialData).view)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SNAP_STORAGE_KEY, JSON.stringify(snap))
+    } catch {
+      // Storage can be unavailable (private mode); snap still works for the session.
+    }
+  }, [snap])
 
   useEffect(() => {
     dataRef.current = data
@@ -300,16 +362,75 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
     setTab('functions')
   }, [apply])
 
+  const deleteElement = useCallback((id: string) => {
+    apply((current) => {
+      const exists = current.points.some((item) => item.id === id) || current.shapes.some((item) => item.id === id) || current.functions.some((item) => item.id === id)
+      if (!exists) return current
+      return {
+        ...current,
+        points: current.points.filter((point) => point.id !== id),
+        shapes: current.shapes.filter((shape) => shape.id !== id),
+        functions: current.functions.filter((item) => item.id !== id),
+      }
+    })
+    setSelectedId((current) => (current === id ? null : current))
+  }, [apply])
+
   const deleteSelected = useCallback(() => {
     if (!selectedId) return
-    apply((current) => ({
-      ...current,
-      points: current.points.filter((point) => point.id !== selectedId),
-      shapes: current.shapes.filter((shape) => shape.id !== selectedId),
-      functions: current.functions.filter((item) => item.id !== selectedId),
-    }))
+    deleteElement(selectedId)
+  }, [deleteElement, selectedId])
+
+  const clearAllElements = useCallback(() => {
+    apply((current) => {
+      if (!current.points.length && !current.shapes.length && !current.functions.length) return current
+      return { ...current, points: [], shapes: [], functions: [] }
+    })
     setSelectedId(null)
-  }, [apply, selectedId])
+    setConfirmClearAll(false)
+    setNotice('همهٔ عناصر رسم‌شده حذف شدند؛ با پس‌وگرد قابل بازگشت است.')
+  }, [apply])
+
+  /** The typed box: (2, 3) → a point, x = 1 → a vertical line, y = 2 → a horizontal line, everything else → a function. */
+  const submitQuickAdd = useCallback((event?: FormEvent) => {
+    event?.preventDefault()
+    const parsed = parseQuickInput(quickInput)
+    if (!parsed.ok) {
+      setQuickError(parsed.error)
+      return
+    }
+    let newId = ''
+    let nextTab: PanelTab = 'shapes'
+    apply((current) => {
+      if (parsed.kind === 'point') {
+        const point = defaultPoint(current.points, { x: parsed.x, y: parsed.y })
+        newId = point.id
+        nextTab = 'points'
+        return { ...current, points: [...current.points, point] }
+      }
+      if (parsed.kind === 'vertical-line' || parsed.kind === 'horizontal-line') {
+        const at = parsed.at
+        const shape = defaultShape('line', current.shapes)
+        shape.points = parsed.kind === 'vertical-line'
+          ? [{ x: at, y: 0 }, { x: at, y: 1 }]
+          : [{ x: 0, y: at }, { x: 1, y: at }]
+        shape.label = `${parsed.kind === 'vertical-line' ? 'x' : 'y'} = ${quickLineLabel(at)}`
+        newId = shape.id
+        nextTab = 'shapes'
+        return { ...current, shapes: [...current.shapes, shape] }
+      }
+      const item = defaultFunction(current.functions)
+      item.expression = parsed.expression
+      newId = item.id
+      nextTab = 'functions'
+      return { ...current, functions: [...current.functions, item] }
+    })
+    setSelectedId(newId)
+    setTab(nextTab)
+    setQuickInput('')
+    setQuickError(null)
+    setNotice('عنصر جدید اضافه و انتخاب شد.')
+  }, [apply, quickInput])
 
   const onCanvasClick = useCallback((point: Coordinate) => {
     if (tool === 'point') {
@@ -364,25 +485,43 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
     else if (id.startsWith('function')) setTab('functions')
   }, [])
 
-  const onKeyDown = (event: ReactKeyboardEvent) => {
-    const target = event.target as HTMLElement
-    const typing = target.matches('input, textarea, select')
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
-      event.preventDefault()
-      if (event.shiftKey) redo()
-      else undo()
-      return
+  /**
+   * Global shortcuts for the open editor. Listening on the document (capture) is deliberate: when the Delete or Undo
+   * toolbar button becomes disabled after its action, Chromium drops focus to <body>, and a div-scoped handler would
+   * silently stop seeing the keys. Typing into a field never triggers history shortcuts.
+   */
+  useEffect(() => {
+    if (!open) return undefined
+    const handler = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing = !!target && (target.matches('input, textarea, select') || target.isContentEditable)
+      const ctrl = event.ctrlKey || event.metaKey
+      const key = event.key.toLowerCase()
+      if (ctrl && key === 'z') {
+        if (typing) return
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.shiftKey) redo()
+        else undo()
+        return
+      }
+      if (ctrl && key === 'y') {
+        if (typing) return
+        event.preventDefault()
+        event.stopPropagation()
+        redo()
+        return
+      }
+      if (!typing && (event.key === 'Delete' || event.key === 'Backspace')) {
+        if (!selectedId) return
+        event.preventDefault()
+        event.stopPropagation()
+        deleteSelected()
+      }
     }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
-      event.preventDefault()
-      redo()
-      return
-    }
-    if (!typing && (event.key === 'Delete' || event.key === 'Backspace') && selectedId) {
-      event.preventDefault()
-      deleteSelected()
-    }
-  }
+    document.addEventListener('keydown', handler, true)
+    return () => document.removeEventListener('keydown', handler, true)
+  }, [open, undo, redo, deleteSelected, selectedId])
 
   const save = () => {
     const normalized = normalizeChartData(dataRef.current)
@@ -431,7 +570,7 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
         </div>
       }
     >
-      <div className="grid gap-4" dir="rtl" onKeyDown={onKeyDown}>
+      <div className="grid gap-4" dir="rtl">
         <div className="flex flex-wrap items-center gap-1 rounded-[var(--radius-md)] border border-[var(--border-light)] bg-[var(--surface-alt)] p-1" role="toolbar" aria-label="ابزارهای نمودار">
           {([
             ['select', 'انتخاب', 'ابزار انتخاب'],
@@ -452,6 +591,17 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
               {label}
             </button>
           ))}
+          <button
+            type="button"
+            aria-label="گیرش شبکه (Snap)"
+            title="گیرش شبکه: جذب موس به نزدیک‌ترین نقطهٔ شبکه"
+            aria-pressed={snap.enabled}
+            data-snap-toggle="true"
+            onClick={() => setSnap((current) => ({ ...current, enabled: !current.enabled }))}
+            className={clsx('inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs', snap.enabled ? 'bg-[var(--brand)] text-[var(--brand-contrast)]' : 'hover:bg-[var(--surface)]')}
+          >
+            <Magnet aria-hidden="true" className="size-4" /> گیرش
+          </button>
           <span className="mx-1 h-5 w-px bg-[var(--border-light)]" aria-hidden="true" />
           <button type="button" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی" onClick={() => apply((current) => ({ ...current, view: zoomView(current.view, 0.8) }))} className="min-h-9 rounded-[var(--radius-sm)] px-2 text-xs hover:bg-[var(--surface)]">＋</button>
           <button type="button" aria-label="کوچک‌نمایی" title="کوچک‌نمایی" onClick={() => apply((current) => ({ ...current, view: zoomView(current.view, 1.25) }))} className="min-h-9 rounded-[var(--radius-sm)] px-2 text-xs hover:bg-[var(--surface)]">−</button>
@@ -469,6 +619,29 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
           </button>
         </div>
 
+        <form onSubmit={submitQuickAdd} className="grid gap-1 rounded-[var(--radius-md)] border border-[var(--border-light)] bg-[var(--surface-alt)] p-2" data-quick-add-form="true">
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="cartesian-quick-add" className="shrink-0 text-xs font-bold text-[var(--text)]">ورود سریع</label>
+            <input
+              id="cartesian-quick-add"
+              type="text"
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+              className={clsx(controlClassName, 'min-w-40 flex-1 font-mono')}
+              placeholder="y = 2x + 3   ·   (2, 3)   ·   x = 1   ·   y = 2"
+              aria-label="ورود سریع: مختصات نقطه، خط یا تابع"
+              aria-invalid={quickError ? 'true' : undefined}
+              value={quickInput}
+              onChange={(event) => { setQuickInput(event.target.value); setQuickError(null) }}
+            />
+            <Button type="submit" size="sm" variant="secondary" icon={<Plus aria-hidden="true" className="size-4" />}>افزودن</Button>
+          </div>
+          {quickError ? <p role="alert" className="m-0 text-xs text-[var(--danger)]">{quickError}</p> : (
+            <p className="m-0 text-[11px] leading-5 text-[var(--text-secondary)]">مختصات نقطه مثل <span dir="ltr" className="font-mono">(2, 3)</span>، خط عمودی مثل <span dir="ltr" className="font-mono">x = 1</span>، خط افقی مثل <span dir="ltr" className="font-mono">y = 2</span> یا یک تابع مثل <span dir="ltr" className="font-mono">y = x^2</span> را تایپ کنید و Enter بزنید؛ هر عبارت به‌عنوان یک عنصر مستقل به نمودار اضافه می‌شود.</p>
+          )}
+        </form>
+
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="grid gap-2">
             <CartesianChart
@@ -480,6 +653,9 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
               onPointChange={onPointChange}
               onViewChange={(view) => changeView(view, false)}
               onCanvasClick={onCanvasClick}
+              onDeleteElement={deleteElement}
+              onClearAll={() => setConfirmClearAll(true)}
+              snap={snap}
               label="پیش‌نمایش زندهٔ دستگاه مختصات"
             />
             <p className="m-0 text-xs text-[var(--text-secondary)]" role="status">{chartHint}{selectedId ? ' یک عنصر انتخاب شده است.' : ''}</p>
@@ -511,7 +687,16 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
                       <SelectInput label="فاصلهٔ خطوط شبکه" value={String(data.grid.step)} options={[{ value: '0.5', label: '۰٫۵' }, { value: '1', label: '۱' }, { value: '2', label: '۲' }, { value: '5', label: '۵' }]} onChange={(value) => apply((current) => ({ ...current, grid: { ...current.grid, step: Number(value) } }))} />
                       <NumberInput label="ضخامت خط شبکه" value={data.grid.width} min={0.25} max={8} step={0.25} onChange={(value) => apply((current) => ({ ...current, grid: { ...current.grid, width: value } }))} />
                     </div>
-                    <ColorInput label="رنگ شبکه" value={data.grid.color} onChange={(value) => apply((current) => ({ ...current, grid: { ...current.grid, color: value } }))} />
+                    <ThemeColorInput label="رنگ شبکه" value={data.grid.color} fallback={chartTheme.grid} onChange={(value) => apply((current) => ({ ...current, grid: { ...current.grid, color: value } }))} />
+                  </Section>
+
+                  <Section title="گیرش (Snap)">
+                    <Toggle label="جذب موس به نقاط شبکه" checked={snap.enabled} onChange={(value) => setSnap((current) => ({ ...current, enabled: value }))} />
+                    <div className="grid grid-cols-2 gap-2">
+                      <SelectInput label="گام شبکه" value={String(snap.step)} options={SNAP_STEP_OPTIONS.map((value) => ({ value: String(value), label: String(value) }))} onChange={(value) => setSnap((current) => ({ ...current, step: Number(value) }))} />
+                      <NumberInput label="شعاع جذب (پیکسل)" value={snap.radiusPx} min={4} max={30} step={1} onChange={(value) => setSnap((current) => ({ ...current, radiusPx: value }))} />
+                    </div>
+                    <p className="m-0 text-xs leading-5 text-[var(--text-secondary)]">وقتی نشانگر به یک نقطهٔ شبکه نزدیک شود، به‌صورت خودکار به آن جذب می‌شود؛ خارج از شعاع جذب، حرکت آزاد است. شعاع جذب بر اساس فاصلهٔ واقعی روی صفحه محاسبه می‌شود، بنابراین با تغییر بزرگ‌نمایی هم درست می‌ماند.</p>
                   </Section>
 
                   <Section
@@ -537,8 +722,8 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
 
                   <Section title="محورها">
                     <div className="grid grid-cols-2 gap-2">
-                      <ColorInput label="رنگ محور X" value={data.axes.colorX} onChange={(value) => apply((current) => ({ ...current, axes: { ...current.axes, colorX: value } }))} />
-                      <ColorInput label="رنگ محور Y" value={data.axes.colorY} onChange={(value) => apply((current) => ({ ...current, axes: { ...current.axes, colorY: value } }))} />
+                      <ThemeColorInput label="رنگ محور X" value={data.axes.colorX} fallback={chartTheme.axis} onChange={(value) => apply((current) => ({ ...current, axes: { ...current.axes, colorX: value } }))} />
+                      <ThemeColorInput label="رنگ محور Y" value={data.axes.colorY} fallback={chartTheme.axis} onChange={(value) => apply((current) => ({ ...current, axes: { ...current.axes, colorY: value } }))} />
                     </div>
                     <NumberInput label="ضخامت محورها" value={data.axes.width} min={0.25} max={8} step={0.25} onChange={(value) => apply((current) => ({ ...current, axes: { ...current.axes, width: value } }))} />
                     <div className="grid grid-cols-2 gap-2">
@@ -550,7 +735,7 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
 
                   <Section title="نمایش">
                     <div className="grid grid-cols-2 gap-2">
-                      <ColorInput label="پس‌زمینه" value={data.display.background} onChange={(value) => apply((current) => ({ ...current, display: { ...current.display, background: value } }))} />
+                      <ThemeColorInput label="پس‌زمینه" value={data.display.background} fallback={chartTheme.background} onChange={(value) => apply((current) => ({ ...current, display: { ...current.display, background: value } }))} />
                       <NumberInput label="اندازهٔ قلم" value={data.display.fontSize} min={8} max={24} onChange={(value) => apply((current) => ({ ...current, display: { ...current.display, fontSize: value } }))} />
                     </div>
                     <SelectInput<FontFamily> label="قلم نمودار" value={data.display.fontFamily} options={[{ value: 'sans', label: 'بدون دندانه' }, { value: 'serif', label: 'دندانه‌دار' }, { value: 'mono', label: 'مونو' }]} onChange={(value) => apply((current) => ({ ...current, display: { ...current.display, fontFamily: value } }))} />
@@ -566,6 +751,19 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
                   <Section title="بازنشانی">
                     <p className="m-0 text-xs text-[var(--text-secondary)]">همهٔ نقطه‌ها، شکل‌ها، توابع و تنظیمات به حالت آغازین برمی‌گردند؛ با «پس‌وگرد» می‌توانید برگردید.</p>
                     <Button type="button" variant="secondary" size="sm" icon={<RotateCcw aria-hidden="true" className="size-4" />} onClick={() => apply(() => normalizeChartData(initialData))}>بازنشانی همهٔ نمودار</Button>
+                    <div className="border-t border-[var(--border-light)] pt-2">
+                      {confirmClearAll ? (
+                        <div role="alertdialog" aria-label="تأیید پاک‌کردن همهٔ عناصر" className="grid gap-2 rounded-[var(--radius-sm)] border border-[var(--danger)] bg-[var(--surface-alt)] p-2">
+                          <p className="m-0 text-xs leading-6 text-[var(--text)]">همهٔ نقطه‌ها، شکل‌ها و توابع رسم‌شده حذف شوند؟ تنظیمات شبکه و محورها باقی می‌ماند. با «پس‌وگرد» قابل بازگشت است.</p>
+                          <div className="flex flex-wrap gap-2">
+                            <Button type="button" variant="danger" size="sm" icon={<Trash2 aria-hidden="true" className="size-4" />} onClick={clearAllElements}>حذف همهٔ عناصر</Button>
+                            <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmClearAll(false)}>انصراف</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <Button type="button" variant="danger" size="sm" icon={<Trash2 aria-hidden="true" className="size-4" />} onClick={() => setConfirmClearAll(true)}>پاک‌کردن همهٔ عناصر…</Button>
+                      )}
+                    </div>
                   </Section>
                 </div>
               )}
@@ -585,12 +783,19 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
                           <span className="font-bold">{point.label}</span>
                           <span dir="ltr" className="truncate font-mono text-xs text-[var(--text-secondary)]">({formatNumber(point.x)}, {formatNumber(point.y)})</span>
                         </button>
-                        <button type="button" aria-label={`حذف نقطه ${point.label}`} onClick={() => { apply((current) => ({ ...current, points: current.points.filter((item) => item.id !== point.id) })); if (selectedId === point.id) setSelectedId(null) }} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
+                        <button type="button" aria-label={`حذف نقطه ${point.label}`} onClick={() => deleteElement(point.id)} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
                       </div>
                     ))}
                   </div>
                   {selectedPoint && (
-                    <Section title={`ویرایش نقطه ${selectedPoint.label}`} actions={<span className="text-xs text-[var(--text-secondary)]">انتخاب‌شده</span>}>
+                    <Section title={`ویرایش نقطه ${selectedPoint.label}`} actions={
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs text-[var(--text-secondary)]">انتخاب‌شده</span>
+                        <button type="button" aria-label={`حذف نقطهٔ ${selectedPoint.label}`} onClick={() => deleteElement(selectedPoint.id)} className="inline-flex items-center gap-1 text-xs text-[var(--danger)] underline-offset-2 hover:underline">
+                          <Trash2 aria-hidden="true" className="size-3.5" /> حذف نقطه
+                        </button>
+                      </span>
+                    }>
                       <div className="grid grid-cols-2 gap-2">
                         <TextInput label="نام نقطه" value={selectedPoint.label} onChange={(value) => updatePoint(selectedPoint.id, { label: value.slice(0, 20) })} />
                         <ColorInput label="رنگ نقطه" value={selectedPoint.color} onChange={(value) => updatePoint(selectedPoint.id, { color: value })} />
@@ -627,12 +832,19 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
                           <span className="truncate">{shape.label}</span>
                           <span className="shrink-0 text-[11px] text-[var(--muted)]">{SHAPE_LABELS[shape.kind]}</span>
                         </button>
-                        <button type="button" aria-label={`حذف ${shape.label}`} onClick={() => { apply((current) => ({ ...current, shapes: current.shapes.filter((item) => item.id !== shape.id) })); if (selectedId === shape.id) setSelectedId(null) }} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
+                        <button type="button" aria-label={`حذف ${shape.label}`} onClick={() => deleteElement(shape.id)} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
                       </div>
                     ))}
                   </div>
                   {selectedShape && (
-                    <Section title={`ویرایش ${SHAPE_LABELS[selectedShape.kind]}`} actions={<span className="text-xs text-[var(--text-secondary)]">{selectedShape.label}</span>}>
+                    <Section title={`ویرایش ${SHAPE_LABELS[selectedShape.kind]}`} actions={
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs text-[var(--text-secondary)]">{selectedShape.label}</span>
+                        <button type="button" aria-label={`حذف ${selectedShape.label}`} onClick={() => deleteElement(selectedShape.id)} className="inline-flex items-center gap-1 text-xs text-[var(--danger)] underline-offset-2 hover:underline">
+                          <Trash2 aria-hidden="true" className="size-3.5" /> حذف
+                        </button>
+                      </span>
+                    }>
                       <TextInput label="نام شکل" value={selectedShape.label} onChange={(value) => updateShape(selectedShape.id, { label: value.slice(0, 60) })} />
                       <div className="grid grid-cols-2 gap-2">
                         <ColorInput label="رنگ شکل" value={selectedShape.color} onChange={(value) => updateShape(selectedShape.id, { color: value })} />
@@ -699,13 +911,17 @@ export function CartesianEditor({ open, mode, initialData, onClose, onSave, onDe
                             <span className="shrink-0 font-bold">{item.label}</span>
                             <span dir="ltr" className={clsx('truncate font-mono text-xs', compiled.ok ? 'text-[var(--text-secondary)]' : 'text-[var(--danger)]')}>{item.expression}</span>
                           </button>
-                          <button type="button" aria-label={`حذف تابع ${item.label}`} onClick={() => { apply((current) => ({ ...current, functions: current.functions.filter((entry) => entry.id !== item.id) })); if (selectedId === item.id) setSelectedId(null) }} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
+                          <button type="button" aria-label={`حذف تابع ${item.label}`} onClick={() => deleteElement(item.id)} className="rounded p-1 text-[var(--danger)] hover:bg-[var(--surface)]"><Trash2 aria-hidden="true" className="size-3.5" /></button>
                         </div>
                       )
                     })}
                   </div>
                   {selectedFunction && (
-                    <Section title={`ویرایش تابع ${selectedFunction.label}`}>
+                    <Section title={`ویرایش تابع ${selectedFunction.label}`} actions={
+                      <button type="button" aria-label={`حذف تابع ${selectedFunction.label}`} onClick={() => deleteElement(selectedFunction.id)} className="inline-flex items-center gap-1 text-xs text-[var(--danger)] underline-offset-2 hover:underline">
+                        <Trash2 aria-hidden="true" className="size-3.5" /> حذف تابع
+                      </button>
+                    }>
                       <TextInput label="عبارت تابع" dir="ltr" value={selectedFunction.expression} onChange={(value) => updateFunction(selectedFunction.id, { expression: value.slice(0, 240) })} placeholder="y = 2x + 3" />
                       {(() => {
                         const compiled = compileExpression(selectedFunction.expression)

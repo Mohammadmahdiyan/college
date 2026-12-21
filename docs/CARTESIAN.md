@@ -26,9 +26,11 @@ instead of disappearing.
 
 ```
 src/cartesian/
-  model.ts             versioned data model, defaults, sample chart, additive migration, sanitisation
+  model.ts             versioned data model, defaults, sample chart, additive migration, sanitisation, AUTO_COLOR
   expression.ts        tokenizer + Pratt parser + sampler; no eval/new Function
-  geometry.ts          equal-unit viewport, ticks, line/ray clipping, zoom and pan maths
+  geometry.ts          equal-unit viewport, ticks, line/ray clipping, zoom and pan maths, snap-to-grid
+  theme.ts             light/dark chart palettes, useEffectiveDark (no refresh), colour resolution
+  quickAdd.ts          typed input parser: (x, y) → point, x = n / y = n → line, everything else → function
   CartesianChart.tsx   one SVG renderer (public + editor), all pointer/touch/wheel interaction
   CartesianEditor.tsx  the full-screen visual editor: toolbar, live preview, settings and element panels, undo/redo
 src/editor/ui/CartesianNodeView.tsx
@@ -47,12 +49,33 @@ normalised model and draws SVG elements; it never injects HTML. The editor is th
   and positive sides, tick size, quadrant labels, origin label and its corner, background, font family/size.
 - **Points:** label, X/Y, colour, size, label visibility, coordinate display, label offset in pixels, delete; click
   selects; mouse and touch drag update the coordinates live.
+- **Colours and dark mode:** every colour field accepts either a custom hex value or `auto`, the default that follows
+  the site theme. `auto` resolves to the light or dark palette at render time; the palette switch is driven by a
+  `MutationObserver` on `<html class="dark">`, so toggling the theme re-paints the open dialog immediately with no
+  reload and no white flash. A custom colour a user picked is never rewritten by a theme change. The settings panels,
+  toolbar, context menu and the dialog chrome follow the same theme via the app's CSS variables.
 - **Shapes:** segment, line, ray, vector, polygon, triangle, rectangle, circle, parallel and perpendicular lines,
   with colour, width, opacity, solid/dashed/dotted and optional fill. The drawing toolbar adds points, segments and
   circles by clicking the canvas; all other shapes have an “add” button and numeric vertex fields.
 - **Functions:** any number of expressions, each with colour, width, opacity, line style, legend name and
   visibility. Examples: `y = 2x + 3`, `x² − 4`, `√x`, `1/x`, `sin(x)`, `log(x)`, `2(x+1)` and `(x+1)(x−1)`.
-- **Undo/redo:** toolbar buttons and Ctrl/Shift+Ctrl+Z. A drag is one history entry, not one per pointer move.
+- **Typed quick-add:** one text box in the toolbar accepts what a person would type, without choosing a tool first.
+  `(2, 3)` → a point, `x = 1` → a vertical line, `y = 2` → a horizontal line, everything else is compiled with the
+  same safe expression engine and added as an independent, editable, hideable, deletable function element. Invalid
+  input shows a readable Persian message (role=alert) and adds nothing; nothing is ever evaluated as JavaScript.
+- **Deleting anything drawn:** every element (point, shape, function) can be selected with a click, is highlighted
+  with a dashed ring, and is deleted with Delete, Backspace, the trash button in its own settings panel, or the
+  right-click context menu («حذف …»). Ctrl/Shift+Ctrl+Z and Ctrl+Y undo/redo a deletion. «پاک‌کردن همهٔ عناصر…» in the
+  same menu (or the toolbar) clears every drawn element after an explicit confirmation; the axes and the grid are
+  not elements and always survive. Deleting one element never breaks another.
+- **Snap to grid (magnet):** while drawing or dragging, each axis independently snaps to the configured step when the
+  pointer is within a radius measured in actual screen pixels (divided by the on-screen scale, like a design tool).
+  Far enough away the pointer moves freely — the grid never locks the whole canvas to integers. Step is selectable
+  (1, 0.5, 0.25, 0.1), the feature toggles from the toolbar and remembers its setting, and a small crosshair plus a
+  live «(x, y)» readout show the exact snapped coordinates next to the pointer. Snapped coordinates are what gets
+  stored, and they are plain data units — independent of zoom and screen size.
+- **Undo/redo:** toolbar buttons and Ctrl/Cmd+Z / Ctrl/Cmd+Shift+Z / Ctrl+Y. A drag is one history entry, not one per
+  pointer move. Keyboard shortcuts work on the document, so they also work right after a toolbar button drops focus.
 
 ## Expressions are parsed, never executed
 
@@ -80,10 +103,17 @@ dropped, and `version` is normalised so a future reader can migrate it.
 
 - `tests/editor/cartesian.test.tsx` — 15 Vitest checks: empty/sample charts, round-trip, migration, sanitisation,
   copy/paste (Markdown and clipboard HTML), quadratic/root/trig expressions, rational asymptote, radical domain and equal-axis geometry.
+- `tests/editor/cartesian-upgrade.test.tsx` — 17 Vitest checks for dark-mode palettes and `auto` resolution, per-axis
+  snap to the grid (independent axes, step and pixel radius, zoomed scale), typed quick-add parsing (points,
+  vertical/horizontal lines, functions, hostile input) and delete-everything semantics.
 - `tests/browser/cartesian.mjs` — 43 real-browser checks: toolbar insertion, sample chart, empty chart, ranges,
   opacity, add/remove/edit point, mouse drag, touch drag through CDP, segment drawing, quadratic and rational
   functions, zoom/reset, undo/redo, save/reload, public SVG, sanitised payload, desktop and 390 px phone widths.
-- The rest of `tests/browser/run-all.mjs` still runs unchanged (11 scenarios / 125 checks in total).
+- `tests/browser/cartesian-upgrade.mjs` — 51 real-browser checks (round 4): live dark/light flip of an open dialog
+  and the public page, every delete path (Delete, Backspace, context menu, settings panel, undo/redo), clear-all with
+  confirmation, typed quick-add end-to-end, snap 0.95 → 1 at default and zoomed scale, snap-off free movement, and
+  save → reload persistence.
+- The rest of `tests/browser/run-all.mjs` still runs (12 scenarios in total).
 
 ## Known limits
 

@@ -179,3 +179,54 @@ export function zoomView(view: ChartView, factor: number, centre?: Coordinate): 
 export function panView(view: ChartView, dx: number, dy: number): ChartView {
   return { xMin: view.xMin + dx, xMax: view.xMax + dx, yMin: view.yMin + dy, yMax: view.yMax + dy }
 }
+
+/**
+ * Snap-to-grid, Photoshop style. The candidate is always a grid intersection, but it is only accepted when the
+ * pointer is physically close to it on screen — the threshold is measured in pixels, so zooming in or out changes
+ * the behaviour exactly the way a design tool does, never as a fixed numeric delta.
+ */
+export interface SnapSettings {
+  enabled: boolean
+  /** Grid step the pointer snaps to, in data units. One of 1, 0.5, 0.25, 0.1. */
+  step: number
+  /** Snap radius in screen pixels. */
+  radiusPx: number
+}
+
+export const DEFAULT_SNAP: SnapSettings = { enabled: true, step: 1, radiusPx: 12 }
+export const SNAP_STEP_OPTIONS = [1, 0.5, 0.25, 0.1] as const
+
+export function snapStep(value: number, step: number): number {
+  if (!Number.isFinite(value) || !Number.isFinite(step) || step <= 0) return value
+  return Math.round(value / step) * step
+}
+
+export interface SnapResult {
+  point: Coordinate
+  snapped: boolean
+}
+
+/**
+ * Snaps each axis independently to the nearest grid line when it is within `radiusPx` on screen. Outside the radius
+ * the axis is left alone, so the pointer is never trapped on the grid — dragging near x = 1 snaps x to 1 while y
+ * keeps full freedom, exactly like smart guides in a design tool. The pixel radius is divided by the on-screen
+ * scale, so zooming changes the reach in data units (as it should), never the reach in pixels.
+ */
+export function snapPointToGrid(point: Coordinate, scale: number, settings: SnapSettings): SnapResult {
+  if (!settings.enabled || !Number.isFinite(scale) || scale <= 0 || !Number.isFinite(settings.step) || settings.step <= 0) {
+    return { point, snapped: false }
+  }
+  const radius = Math.max(0, settings.radiusPx)
+  const snapAxis = (value: number): number => {
+    const candidate = snapStep(value, settings.step)
+    // Pixels per unit is the same on both axes (`computeLayout` never stretches the grid).
+    return Math.abs(candidate - value) * scale <= radius ? decimalRound(candidate) : value
+  }
+  const next = { x: snapAxis(point.x), y: snapAxis(point.y) }
+  return { point: next, snapped: next.x !== point.x || next.y !== point.y }
+}
+
+/** Removes floating-point dust such as 1.2000000000000002 from snapped coordinates. */
+export function decimalRound(value: number): number {
+  return Math.round(value * 1e10) / 1e10
+}

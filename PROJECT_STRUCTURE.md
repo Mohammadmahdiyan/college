@@ -23,7 +23,7 @@ src/
   components/                  shell, search, sidebar, lightbox, cover, font controls…
   components/mdx/              components behind markdown directives (SafeEmbed, Source, …)
   components/math/             Formula (the one MathJax renderer) + HonorificMark, shared with the editor
-  cartesian/                   coordinate plane: data model, safe expressions, geometry, shared SVG, visual editor
+  cartesian/                   coordinate plane: data model, safe expressions, geometry, theme palettes, quick-add, snap, shared SVG, visual editor
   editor/                      the writing editor: model, Markdown round-trip, math, clipboard, ui (see docs/EDITOR.md)
   layouts/                     ArticleLayout (the single page layout)
   lib/                         markdown pipeline, embed helpers, search, normalize, toc, appearance…

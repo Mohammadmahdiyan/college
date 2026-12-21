@@ -17,13 +17,16 @@ import {
   readableNumberStep,
   roundCoordinate,
   shapeDashArray,
+  snapPointToGrid,
   ticksFor,
   toData,
   toSvg,
   zoomView,
   type PlotLayout,
+  type SnapSettings,
 } from './geometry'
 import { compileExpression, sampleExpression } from './expression'
+import { darkChartTheme, lightChartTheme, resolveChartColor, useEffectiveDark } from './theme'
 
 export type ChartTool = 'select' | 'pan' | 'point' | 'segment' | 'circle'
 
@@ -40,6 +43,12 @@ interface CartesianChartProps {
   className?: string
   /** A short description used by screen readers; the visual chart itself is hidden from the accessibility tree. */
   label?: string
+  /** Snap-to-grid behaviour while drawing or dragging; `null`/undefined disables it. Never affects the saved data. */
+  snap?: SnapSettings | null
+  /** Editor hook: delete an element (already recorded in the editor's undo history). */
+  onDeleteElement?: (id: string) => void
+  /** Editor hook: ask for clearing every drawn element (the editor shows the confirmation). */
+  onClearAll?: () => void
 }
 
 interface DragPointState {
@@ -72,12 +81,19 @@ export function CartesianChart({
   onCanvasClick,
   className,
   label,
+  snap = null,
+  onDeleteElement,
+  onClearAll,
 }: CartesianChartProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(720)
   const [cursor, setCursor] = useState<Coordinate | null>(null)
+  const [cursorSnapped, setCursorSnapped] = useState(false)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; elementId: string | null } | null>(null)
+  const dark = useEffectiveDark()
+  const theme = dark ? darkChartTheme : lightChartTheme
   const rawId = useId()
   const idPrefix = `chart-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const dragPoint = useRef<DragPointState | null>(null)
@@ -125,6 +141,50 @@ export function CartesianChart({
     [layout],
   )
 
+  const applySnap = useCallback(
+    (point: Coordinate) => (snap ? snapPointToGrid(point, layout.scale, snap) : { point, snapped: false }),
+    [snap, layout.scale],
+  )
+
+  /** Clicking into the canvas must let keyboard shortcuts (Delete, Ctrl+Z) work, even if focus was inside an input. */
+  const focusCanvas = useCallback(() => {
+    hostRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const openContextMenu = useCallback(
+    (event: { clientX: number; clientY: number; preventDefault: () => void; stopPropagation: () => void }, elementId: string | null) => {
+      if (!editable) return
+      event.preventDefault()
+      event.stopPropagation()
+      const host = hostRef.current
+      if (!host) return
+      const rect = host.getBoundingClientRect()
+      const MENU_WIDTH = 210
+      const MENU_HEIGHT = elementId ? 110 : 150
+      setContextMenu({
+        x: Math.max(4, Math.min(event.clientX - rect.left, Math.max(4, rect.width - MENU_WIDTH - 4))),
+        y: Math.max(4, Math.min(event.clientY - rect.top, Math.max(4, rect.height - MENU_HEIGHT - 4))),
+        elementId,
+      })
+      if (elementId) onSelect?.(elementId)
+    },
+    [editable, onSelect],
+  )
+
+  // Escape closes the context menu without reaching the surrounding dialog.
+  useEffect(() => {
+    if (!contextMenu) return undefined
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setContextMenu(null)
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [contextMenu])
+
   const changedView = (view: ChartView) => {
     if (!onViewChange) return
     const next = {
@@ -140,6 +200,8 @@ export function CartesianChart({
 
   const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!editable) return
+    if (event.button === 2) return // the right button is reserved for the context menu
+    focusCanvas()
     pointerPositions.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     clickStart.current = { x: event.clientX, y: event.clientY }
 
@@ -177,7 +239,14 @@ export function CartesianChart({
       pointerPositions.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     }
     const coordinates = pointerToData(event)
-    if (coordinates) setCursor({ x: roundCoordinate(coordinates.x), y: roundCoordinate(coordinates.y) })
+    const snapped = coordinates ? applySnap(coordinates) : null
+    if (snapped) {
+      setCursor({ x: roundCoordinate(snapped.point.x), y: roundCoordinate(snapped.point.y) })
+      setCursorSnapped(snapped.snapped)
+    } else {
+      setCursor(null)
+      setCursorSnapped(false)
+    }
 
     if (pinch.current) {
       const [firstId, secondId] = pinch.current.pointerIds
@@ -198,9 +267,9 @@ export function CartesianChart({
       return
     }
 
-    if (dragPoint.current && coordinates) {
+    if (dragPoint.current && snapped) {
       dragPoint.current.moved = true
-      onPointChange?.(dragPoint.current.id, roundCoordinate(coordinates.x), roundCoordinate(coordinates.y), 'move')
+      onPointChange?.(dragPoint.current.id, roundCoordinate(snapped.point.x), roundCoordinate(snapped.point.y), 'move')
     }
   }
 
@@ -213,8 +282,9 @@ export function CartesianChart({
     }
     if (dragPoint.current) {
       const coordinates = pointerToData(event)
-      if (coordinates && dragPoint.current.moved) {
-        onPointChange?.(dragPoint.current.id, roundCoordinate(coordinates.x), roundCoordinate(coordinates.y), 'end')
+      const snapped = coordinates ? applySnap(coordinates) : null
+      if (snapped && dragPoint.current.moved) {
+        onPointChange?.(dragPoint.current.id, roundCoordinate(snapped.point.x), roundCoordinate(snapped.point.y), 'end')
       }
       dragPoint.current = null
       return
@@ -226,9 +296,10 @@ export function CartesianChart({
     if (clickStart.current && tool !== 'select' && tool !== 'pan') {
       const moved = Math.hypot(event.clientX - clickStart.current.x, event.clientY - clickStart.current.y)
       const coordinates = pointerToData(event)
-      if (moved < 8 && coordinates) {
+      const snapped = coordinates ? applySnap(coordinates) : null
+      if (moved < 8 && snapped) {
         onSelect?.(null)
-        onCanvasClick?.({ x: roundCoordinate(coordinates.x), y: roundCoordinate(coordinates.y) })
+        onCanvasClick?.({ x: roundCoordinate(snapped.point.x), y: roundCoordinate(snapped.point.y) })
       }
     }
     clickStart.current = null
@@ -236,8 +307,10 @@ export function CartesianChart({
 
   const beginPointDrag = (event: ReactPointerEvent<SVGCircleElement>, point: ChartPoint) => {
     if (!editable) return
+    if (event.button !== 0) return // right button = context menu, not a drag
     event.preventDefault()
     event.stopPropagation()
+    focusCanvas()
     pointerPositions.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
     dragPoint.current = { id: point.id, moved: false }
     pan.current = null
@@ -250,6 +323,7 @@ export function CartesianChart({
   const beginElementSelect = (event: ReactPointerEvent<SVGElement>, id: string) => {
     if (!editable) return
     event.stopPropagation()
+    focusCanvas()
     onSelect?.(id)
   }
 
@@ -260,6 +334,11 @@ export function CartesianChart({
     const factor = Math.exp(Math.min(120, Math.max(-120, event.deltaY)) * 0.0015)
     changedView(zoomView(lastView.current, factor, anchor ?? undefined))
   }
+
+  const resolvedBackground = resolveChartColor(data.display.background, theme.background)
+  const gridColor = resolveChartColor(data.grid.color, theme.grid)
+  const axisColorX = resolveChartColor(data.axes.colorX, theme.axis)
+  const axisColorY = resolveChartColor(data.axes.colorY, theme.axis)
 
   const font = fontStack(data.display.fontFamily)
   const numberStepX = readableNumberStep(data.axes.tickStep, layout.scale, effectiveWidth < 440 ? 46 : 38)
@@ -284,8 +363,10 @@ export function CartesianChart({
       dir="ltr"
       data-cartesian-chart="true"
       data-chart-version={data.version}
-      className={clsx('relative w-full select-none overflow-hidden rounded-[var(--radius-md)] border border-[#d8dee9] bg-white', editable && 'touch-none', className)}
-      style={{ backgroundColor: data.display.background }}
+      className={clsx('relative w-full select-none overflow-hidden rounded-[var(--radius-md)] border outline-none', editable && 'touch-none', className)}
+      data-chart-theme={dark ? 'dark' : 'light'}
+      tabIndex={editable ? -1 : undefined}
+      style={{ backgroundColor: resolvedBackground, borderColor: theme.border }}
     >
       <svg
         ref={svgRef}
@@ -299,6 +380,7 @@ export function CartesianChart({
         onPointerMove={onPointerMove}
         onPointerUp={finishPointer}
         onPointerCancel={finishPointer}
+        onContextMenu={(event) => openContextMenu(event, null)}
         onPointerLeave={() => { if (!dragPoint.current && !pan.current) setCursor(null) }}
         onWheel={onWheel}
         data-editable={editable ? 'true' : 'false'}
@@ -309,10 +391,10 @@ export function CartesianChart({
             <rect x={clipRect.x} y={clipRect.y} width={clipRect.width} height={clipRect.height} />
           </clipPath>
           <marker id={`${idPrefix}-arrow-x`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill={data.axes.colorX} />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill={axisColorX} />
           </marker>
           <marker id={`${idPrefix}-arrow-y`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill={data.axes.colorY} />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill={axisColorY} />
           </marker>
           {data.shapes.filter((shape) => shape.kind === 'vector').map((shape) => (
             <marker key={shape.id} id={`${idPrefix}-arrow-${shape.id.replace(/[^a-zA-Z0-9_-]/g, '')}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -321,16 +403,16 @@ export function CartesianChart({
           ))}
         </defs>
 
-        <rect x="0" y="0" width={layout.width} height={layout.height} fill={data.display.background} />
+        <rect x="0" y="0" width={layout.width} height={layout.height} fill={resolvedBackground} />
 
         <g clipPath={`url(#${idPrefix}-clip)`} aria-hidden="true">
           {data.grid.visible && (
-            <g data-grid="true" stroke={data.grid.color} strokeWidth={data.grid.width} opacity={data.grid.opacity} shapeRendering="crispEdges">
+            <g data-grid="true" stroke={gridColor} strokeWidth={data.grid.width} opacity={data.grid.opacity} shapeRendering="crispEdges">
               {xTicks.map((value) => (
-                <line key={`gx-${value}`} x1={layout.originX + value * layout.scale} y1={clipRect.y} x2={layout.originX + value * layout.scale} y2={clipRect.y + clipRect.height} />
+                <line key={`gx-${value}`} data-grid-x={value} x1={layout.originX + value * layout.scale} y1={clipRect.y} x2={layout.originX + value * layout.scale} y2={clipRect.y + clipRect.height} />
               ))}
               {yTicks.map((value) => (
-                <line key={`gy-${value}`} x1={clipRect.x} y1={layout.originY - value * layout.scale} x2={clipRect.x + clipRect.width} y2={layout.originY - value * layout.scale} />
+                <line key={`gy-${value}`} data-grid-y={value} x1={clipRect.x} y1={layout.originY - value * layout.scale} x2={clipRect.x + clipRect.width} y2={layout.originY - value * layout.scale} />
               ))}
             </g>
           )}
@@ -354,6 +436,7 @@ export function CartesianChart({
             hoveredId={hoveredId}
             onSelect={beginElementSelect}
             onHover={setHoveredId}
+            onContextMenu={openContextMenu}
           />
           <ChartFunctions
             data={data}
@@ -362,10 +445,11 @@ export function CartesianChart({
             hoveredId={hoveredId}
             onSelect={beginElementSelect}
             onHover={setHoveredId}
+            onContextMenu={openContextMenu}
           />
 
           {xAxisVisible && (
-            <g data-axis="x" stroke={data.axes.colorX} strokeWidth={data.axes.width} strokeLinecap="round">
+            <g data-axis="x" stroke={axisColorX} strokeWidth={data.axes.width} strokeLinecap="round">
               <line
                 x1={layout.originX + data.view.xMin * layout.scale}
                 y1={xAxisY}
@@ -376,7 +460,7 @@ export function CartesianChart({
             </g>
           )}
           {yAxisVisible && (
-            <g data-axis="y" stroke={data.axes.colorY} strokeWidth={data.axes.width} strokeLinecap="round">
+            <g data-axis="y" stroke={axisColorY} strokeWidth={data.axes.width} strokeLinecap="round">
               <line
                 x1={yAxisX}
                 y1={layout.originY - data.view.yMin * layout.scale}
@@ -389,7 +473,7 @@ export function CartesianChart({
         </g>
 
         {data.display.showQuadrants && originVisible && xAxisVisible && yAxisVisible && (
-          <g aria-hidden="true" fontFamily={font} fontSize={data.display.fontSize + 5} fill="#cbd5e1" fontWeight="700">
+          <g aria-hidden="true" fontFamily={font} fontSize={data.display.fontSize + 5} fill={theme.quadrant} fontWeight="700">
             <text x={clipRect.x + clipRect.width * 0.88} y={clipRect.y + 22} textAnchor="middle">I</text>
             <text x={clipRect.x + clipRect.width * 0.12} y={clipRect.y + 22} textAnchor="middle">II</text>
             <text x={clipRect.x + clipRect.width * 0.12} y={clipRect.y + clipRect.height - 10} textAnchor="middle">III</text>
@@ -398,14 +482,14 @@ export function CartesianChart({
         )}
 
         {data.axes.showTicks && xAxisVisible && (
-          <g fontFamily={font} fontSize={Math.max(8, data.axes.tickSize - (effectiveWidth < 440 ? 2 : 0))} fill="#475569" data-ticks="x">
+          <g fontFamily={font} fontSize={Math.max(8, data.axes.tickSize - (effectiveWidth < 440 ? 2 : 0))} fill={theme.text} data-ticks="x">
             {xNumbers
               .filter((value) => (value < 0 ? data.axes.negativeTicks : value > 0 ? data.axes.positiveTicks : false))
               .map((value) => {
                 const x = layout.originX + value * layout.scale
                 return (
                   <g key={`tx-${value}`}>
-                    <line x1={x} y1={xAxisY - 3} x2={x} y2={xAxisY + 3} stroke={data.axes.colorX} strokeWidth="1" />
+                    <line x1={x} y1={xAxisY - 3} x2={x} y2={xAxisY + 3} stroke={axisColorX} strokeWidth="1" />
                     <text x={x} y={xAxisY + (xAxisY > layout.height - 30 ? -7 : data.axes.tickSize + 4)} textAnchor="middle" data-tick-x={value}>
                       {formatNumber(value)}
                     </text>
@@ -415,14 +499,14 @@ export function CartesianChart({
           </g>
         )}
         {data.axes.showTicks && yAxisVisible && (
-          <g fontFamily={font} fontSize={Math.max(8, data.axes.tickSize - (effectiveWidth < 440 ? 2 : 0))} fill="#475569" data-ticks="y">
+          <g fontFamily={font} fontSize={Math.max(8, data.axes.tickSize - (effectiveWidth < 440 ? 2 : 0))} fill={theme.text} data-ticks="y">
             {yNumbers
               .filter((value) => (value < 0 ? data.axes.negativeTicks : value > 0 ? data.axes.positiveTicks : false))
               .map((value) => {
                 const y = layout.originY - value * layout.scale
                 return (
                   <g key={`ty-${value}`}>
-                    <line x1={yAxisX - 3} y1={y} x2={yAxisX + 3} y2={y} stroke={data.axes.colorY} strokeWidth="1" />
+                    <line x1={yAxisX - 3} y1={y} x2={yAxisX + 3} y2={y} stroke={axisColorY} strokeWidth="1" />
                     <text x={yAxisX - 7} y={y + 4} textAnchor="end" data-tick-y={value}>
                       {formatNumber(value)}
                     </text>
@@ -433,7 +517,7 @@ export function CartesianChart({
         )}
 
         {data.axes.names && (
-          <g fontFamily={font} fontSize={data.axes.tickSize + 2} fontWeight="700" fill="#334155" aria-hidden="true">
+          <g fontFamily={font} fontSize={data.axes.tickSize + 2} fontWeight="700" fill={theme.text} aria-hidden="true">
             {xAxisVisible && data.view.xMax > 0 && (
               <text x={layout.originX + data.view.xMax * layout.scale - 10} y={xAxisY - 8} textAnchor="end">x</text>
             )}
@@ -444,7 +528,7 @@ export function CartesianChart({
         )}
 
         {data.display.showOrigin && originVisible && (
-          <g fontFamily={font} fontSize={data.axes.tickSize} fill="#334155" data-origin-label="true">
+          <g fontFamily={font} fontSize={data.axes.tickSize} fill={theme.text} data-origin-label="true">
             <text
               x={layout.originX + (data.display.originPosition === 'nw' || data.display.originPosition === 'sw' ? -6 : 6)}
               y={layout.originY + (data.display.originPosition === 'ne' || data.display.originPosition === 'nw' ? -8 : 15)}
@@ -460,14 +544,14 @@ export function CartesianChart({
           const selected = selectedId === point.id
           const labelText = point.showCoords ? `${point.label} (${formatNumber(point.x)}, ${formatNumber(point.y)})` : point.label
           return (
-            <g key={point.id} data-point-id={point.id} data-point-label={point.label} data-point-x={point.x} data-point-y={point.y}>
+            <g key={point.id} data-point-id={point.id} data-point-label={point.label} data-point-x={point.x} data-point-y={point.y} onContextMenu={(event) => openContextMenu(event, point.id)}>
               {selected && <circle cx={position.x} cy={position.y} r={point.size + 5} fill="none" stroke={point.color} strokeWidth="1.5" strokeDasharray="3 3" />}
               <circle
                 cx={position.x}
                 cy={position.y}
                 r={Math.max(2, point.size)}
                 fill={point.color}
-                stroke="#ffffff"
+                stroke={theme.pointStroke}
                 strokeWidth="1.5"
                 style={{ cursor: editable ? 'grab' : 'default' }}
               />
@@ -508,6 +592,14 @@ export function CartesianChart({
           )
         })}
 
+        {editable && snap?.enabled && cursor && cursorSnapped && (
+          <g data-snap-indicator="true" aria-hidden="true" stroke={theme.snap} strokeWidth="1.6" shapeRendering="geometricPrecision" pointerEvents="none" style={{ pointerEvents: 'none' }}>
+            <circle cx={toSvg(layout, cursor).x} cy={toSvg(layout, cursor).y} r="6" fill="none" />
+            <line x1={toSvg(layout, cursor).x - 11} y1={toSvg(layout, cursor).y} x2={toSvg(layout, cursor).x + 11} y2={toSvg(layout, cursor).y} />
+            <line x1={toSvg(layout, cursor).x} y1={toSvg(layout, cursor).y - 11} x2={toSvg(layout, cursor).x} y2={toSvg(layout, cursor).y + 11} />
+          </g>
+        )}
+
         {data.display.showLegend && legendItems.length > 0 && (
           <g data-legend="true" fontFamily={font} fontSize={Math.max(9, data.display.fontSize - 1)}>
             <rect
@@ -516,23 +608,82 @@ export function CartesianChart({
               width={Math.min(effectiveWidth - 60, Math.max(112, ...legendItems.map((item) => item.label.length * 7 + 44)))}
               height={legendItems.slice(0, 7).length * 18 + 10}
               rx="6"
-              fill="#ffffff"
-              fillOpacity="0.86"
-              stroke="#e2e8f0"
+              fill={theme.legendBackground}
+              fillOpacity="0.92"
+              stroke={theme.legendBorder}
             />
             {legendItems.slice(0, 7).map((item, index) => (
               <g key={item.id} transform={`translate(${layout.clipX + 16}, ${layout.clipY + 22 + index * 18})`} data-function-id={item.id}>
                 <line x1="0" y1="-4" x2="18" y2="-4" stroke={item.color} strokeWidth={item.width} strokeDasharray={shapeDashArray(item.dash, item.width)} />
-                <text x="24" y="0" fill="#334155">{item.label}</text>
+                <text x="24" y="0" fill={theme.text}>{item.label}</text>
               </g>
             ))}
           </g>
         )}
       </svg>
 
+      {editable && contextMenu && (
+        <>
+          <button
+            type="button"
+            aria-label="بستن منو"
+            className="absolute inset-0 z-10 cursor-default bg-transparent"
+            onClick={() => setContextMenu(null)}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              setContextMenu(null)
+            }}
+          />
+          <div
+            role="menu"
+            dir="rtl"
+            data-cartesian-context-menu="true"
+            className="absolute z-20 grid min-w-48 gap-0.5 rounded-[var(--radius-md)] border border-[var(--border-light)] p-1 text-sm shadow-lg"
+            style={{ top: contextMenu.y, left: contextMenu.x, backgroundColor: theme.menuBackground, color: theme.readoutText }}
+          >
+            {contextMenu.elementId ? (
+              <button
+                type="button"
+                role="menuitem"
+                data-context-delete="true"
+                className="flex min-h-9 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-start text-[var(--danger)] hover:bg-[var(--surface-alt)]"
+                onClick={() => {
+                  const id = contextMenu.elementId
+                  setContextMenu(null)
+                  if (id) onDeleteElement?.(id)
+                }}
+              >
+                حذف {elementLabel(data, contextMenu.elementId)}
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                data-context-clear-all="true"
+                className="flex min-h-9 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-start text-[var(--danger)] hover:bg-[var(--surface-alt)]"
+                onClick={() => {
+                  setContextMenu(null)
+                  onClearAll?.()
+                }}
+              >
+                پاک‌کردن همهٔ عناصر…
+              </button>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              className="flex min-h-9 items-center gap-2 rounded-[var(--radius-sm)] px-2 text-start hover:bg-[var(--surface-alt)]"
+              onClick={() => setContextMenu(null)}
+            >
+              بستن منو
+            </button>
+          </div>
+        </>
+      )}
+
       {editable && data.display.showCursor && cursor && (
-        <div className="pointer-events-none absolute bottom-2 left-2 rounded bg-white/90 px-2 py-1 font-mono text-[11px] text-slate-700 shadow-sm" dir="ltr" data-cursor-readout="true">
-          ({formatNumber(cursor.x)}, {formatNumber(cursor.y)})
+        <div className="pointer-events-none absolute bottom-2 left-2 rounded px-2 py-1 font-mono text-[11px] shadow-sm" dir="ltr" data-cursor-readout="true" data-snapped={cursorSnapped ? 'true' : 'false'} style={{ backgroundColor: theme.readoutBackground, color: theme.readoutText }}>
+          {cursorSnapped ? '⌖ ' : ''}({formatNumber(cursor.x)}, {formatNumber(cursor.y)})
         </div>
       )}
     </div>
@@ -547,6 +698,7 @@ function ChartShapes({
   hoveredId,
   onSelect,
   onHover,
+  onContextMenu,
 }: {
   data: CartesianChartData
   layout: PlotLayout
@@ -555,6 +707,7 @@ function ChartShapes({
   hoveredId: string | null
   onSelect: (event: ReactPointerEvent<SVGElement>, id: string) => void
   onHover: (id: string | null) => void
+  onContextMenu: (event: { clientX: number; clientY: number; preventDefault: () => void; stopPropagation: () => void }, id: string) => void
 }) {
   return (
     <g data-shapes="true">
@@ -575,7 +728,7 @@ function ChartShapes({
           onPointerLeave: () => onHover(null),
         }
         return (
-          <g key={shape.id} data-shape-id={shape.id} data-shape-kind={shape.kind} aria-label={shape.label}>
+          <g key={shape.id} data-shape-id={shape.id} data-shape-kind={shape.kind} aria-label={shape.label} onContextMenu={(event) => onContextMenu(event, shape.id)}>
             {selected && <ShapeSelection shape={shape} layout={layout} />}
             {shape.kind === 'circle' && shape.points[0] ? (
               <>
@@ -684,6 +837,7 @@ function ChartFunctions({
   hoveredId,
   onSelect,
   onHover,
+  onContextMenu,
 }: {
   data: CartesianChartData
   layout: PlotLayout
@@ -691,6 +845,7 @@ function ChartFunctions({
   hoveredId: string | null
   onSelect: (event: ReactPointerEvent<SVGElement>, id: string) => void
   onHover: (id: string | null) => void
+  onContextMenu: (event: { clientX: number; clientY: number; preventDefault: () => void; stopPropagation: () => void }, id: string) => void
 }) {
   return (
     <g data-functions="true">
@@ -701,7 +856,7 @@ function ChartFunctions({
         const selected = selectedId === item.id
         const hovered = hoveredId === item.id
         return (
-          <g key={item.id} data-function-id={item.id} aria-label={item.label}>
+          <g key={item.id} data-function-id={item.id} aria-label={item.label} onContextMenu={(event) => onContextMenu(event, item.id)}>
             {sampled.segments.map((segment, index) => {
               const path = segment.points.map((point, pointIndex) => {
                 const position = toSvg(layout, point)
@@ -709,6 +864,7 @@ function ChartFunctions({
               }).join(' ')
               return (
                 <g key={`${item.id}-${index}`}>
+                  {selected && <path d={path} fill="none" stroke={item.color} strokeWidth={item.width + 6} opacity="0.32" strokeDasharray="4 4" pointerEvents="none" />}
                   <path
                     d={path}
                     fill="none"
@@ -746,4 +902,14 @@ function ChartFunctions({
   )
 }
 
-/** A non-interactive description of a chart's elements, used by the editor's element list. */
+/** Human-readable name of a selectable element, used by the right-click menu. */
+function elementLabel(data: CartesianChartData, id: string | null): string {
+  if (!id) return ''
+  const point = data.points.find((entry) => entry.id === id)
+  if (point) return `نقطهٔ «${point.label}»`
+  const shape = data.shapes.find((entry) => entry.id === id)
+  if (shape) return `«${shape.label}»`
+  const fn = data.functions.find((entry) => entry.id === id)
+  if (fn) return `تابع «${fn.label}»`
+  return 'عنصر'
+}

@@ -153,8 +153,9 @@ try {
     && (await page.getByRole('dialog').innerText()).includes('مجانب'))
 
   // Remove both functions so the saved chart is exactly the required sample.
-  await page.getByRole('button', { name: /حذف تابع f2/ }).click()
-  await page.getByRole('button', { name: /حذف تابع f1/ }).click()
+  // round 4 added a second, undoable delete button in the settings panel — the regex now matches both; pick either (both delete)
+  await page.getByRole('button', { name: /حذف تابع f2/ }).first().click()
+  await page.getByRole('button', { name: /حذف تابع f1/ }).first().click()
   record('functions can be removed again', await page.locator('[data-functions="true"] path').count() === 0)
 
   // ── zoom and reset ───────────────────────────────────────────────────────
