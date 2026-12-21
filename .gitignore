@@ -71,3 +71,9 @@ content/**/*.webp
 !content/*/story/**
 
 content/chose.html
+
+# self-hosted third-party assets copied by `npm run content`
+public/vendor/
+
+# screenshots written by the browser scenarios
+tests/browser/*.png

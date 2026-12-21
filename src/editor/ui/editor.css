@@ -1,0 +1,472 @@
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   The writing surface of the university editor.
+   It shows the article the way the public page shows it (same fonts, sizes, spacing, formulas and honorifics),
+   while keeping editing affordances (caret, selection, active marks, placeholders) clearly visible.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+.md-editor-surface {
+  min-height: 24rem;
+}
+
+.md-editor-prose {
+  min-height: 22rem;
+  outline: none;
+  color: var(--text);
+  font-size: var(--prose-size);
+  line-height: var(--body-line-height);
+  word-break: break-word;
+}
+
+.md-editor-prose:focus-visible {
+  outline: none;
+}
+
+/* ── typography (mirrors the published article) */
+.md-editor-prose > * + * {
+  margin-block-start: 0.9em;
+}
+
+.md-editor-prose p {
+  margin: 0;
+  min-height: 1.6em;
+}
+
+.md-editor-prose h1,
+.md-editor-prose h2,
+.md-editor-prose h3,
+.md-editor-prose h4,
+.md-editor-prose h5,
+.md-editor-prose h6 {
+  margin: 1.1em 0 0.45em;
+  font-weight: var(--heading-weight, 700);
+  line-height: 1.5;
+  scroll-margin-top: 6rem;
+}
+
+.md-editor-prose h1 { font-size: 1.7em; }
+.md-editor-prose h2 { font-size: 1.42em; }
+.md-editor-prose h3 { font-size: 1.22em; }
+.md-editor-prose h4 { font-size: 1.08em; }
+.md-editor-prose h5,
+.md-editor-prose h6 { font-size: 1em; }
+
+.md-editor-prose a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.md-editor-prose strong { font-weight: 700; }
+.md-editor-prose em { font-style: italic; }
+.md-editor-prose u { text-decoration: underline; text-underline-offset: 3px; }
+.md-editor-prose s { text-decoration: line-through; }
+
+.md-editor-prose code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.md-editor-prose pre {
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  color: var(--code-text);
+  direction: ltr;
+  text-align: start;
+}
+
+.md-editor-prose pre code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.md-editor-prose blockquote {
+  margin: 1em 0;
+  padding: 0.35em 1em;
+  border-inline-start: 3px solid var(--brand);
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.md-editor-prose ul,
+.md-editor-prose ol {
+  margin: 0.5em 0;
+  padding-inline-start: 1.6em;
+}
+
+.md-editor-prose ul { list-style: disc; }
+.md-editor-prose ol { list-style: decimal; }
+.md-editor-prose li { margin: 0.2em 0; }
+.md-editor-prose li > p { margin: 0; }
+.md-editor-prose li::marker { color: var(--brand); }
+
+.md-editor-prose hr {
+  margin: 1.4em 0;
+  border: 0;
+  border-top: 1px solid var(--border-light);
+}
+
+.md-editor-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  vertical-align: middle;
+}
+
+.md-editor-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ── tables */
+.md-editor-prose table {
+  width: 100%;
+  margin: 1em 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.md-editor-prose th,
+.md-editor-prose td {
+  border: 1px solid var(--border-strong);
+  padding: 0.45em 0.6em;
+  vertical-align: top;
+  text-align: start;
+}
+
+.md-editor-prose th {
+  background: var(--surface-alt);
+  font-weight: 700;
+}
+
+.md-editor-prose .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: color-mix(in oklab, var(--brand) 18%, transparent);
+  pointer-events: none;
+}
+
+.md-editor-prose td,
+.md-editor-prose th { position: relative; }
+
+.md-editor-prose .column-resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 3px;
+  background: var(--brand);
+}
+
+/* ── marks that need a visible attribution while writing */
+.md-editor-prose [data-spoiler] {
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong, var(--surface-alt));
+  color: var(--text-secondary);
+  padding: 0 0.15em;
+  box-shadow: inset 0 0 0 1px var(--border-light);
+}
+
+.md-editor-prose .md-raw-inline {
+  border-bottom: 1px dotted var(--border-strong);
+  cursor: help;
+}
+
+.md-editor-prose .md-raw-inline-html > * {
+  display: inline;
+}
+
+.md-editor-prose .md-honorific-node,
+.md-editor-prose .md-emoji-node,
+.md-editor-prose .md-mini-node {
+  display: inline;
+  vertical-align: baseline;
+}
+
+/* ── formulas */
+.md-editor-prose .md-node-math {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  padding: 0.05em 0.15em;
+  cursor: text;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.md-editor-prose .md-node-math-inline {
+  vertical-align: baseline;
+}
+
+.md-editor-prose .md-node-math-block {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 1em 0;
+  padding: 0.5em 0.75em;
+  background: var(--surface-alt);
+  overflow-x: auto;
+}
+
+.md-editor-prose .md-node-math:hover {
+  background: color-mix(in oklab, var(--brand) 8%, transparent);
+}
+
+.md-editor-prose .md-node-math.is-selected {
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+.md-editor-prose .md-node-math.is-editing {
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--brand);
+  padding: 0.25em 0.4em;
+  /* ProseMirror's atom wrappers compute to `user-select: none`. MathLive refuses to place the caret from a click on a
+     field whose computed `user-select` is none (it only listens for pointer presses when the text is selectable), so
+     the open field — and only the open field — must be selectable. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.md-node-math-body {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.md-node-math-block .md-node-math-body {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.md-formula {
+  display: inline;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.md-formula-display {
+  display: block;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.md-formula-empty {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding: 0.05em 0.4em;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+
+.md-node-math-actions {
+  position: absolute;
+  inset-block-start: -2.1rem;
+  inset-inline-start: 0;
+  z-index: 20;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.md-node-math-block .md-node-math-actions {
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+}
+
+.md-node-math-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.md-node-math-actions button:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+/* The visual formula field (MathLive) sits exactly where the formula stands. */
+md-math-field,
+.md-mathfield {
+  display: block;
+  min-width: 6rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.05em;
+}
+
+.md-node-math-inline md-math-field,
+.md-node-math-inline .md-mathfield {
+  min-width: 5rem;
+  border: 0;
+  padding: 0;
+}
+
+md-math-field:focus-within,
+.md-mathfield:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+/* ── project constructs that are not plain text */
+.md-editor-prose .md-special-block {
+  position: relative;
+  margin: 1em 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  padding: 0.5rem 0.65rem 0.65rem;
+}
+
+.md-editor-prose .md-special-block.is-selected {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+
+.md-special-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.md-special-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  font-weight: 700;
+}
+
+.md-special-actions {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.md-special-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.md-special-actions button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* The construct is shown as the reader sees it; its own controls stay clickable. */
+.md-special-preview {
+  max-height: 26rem;
+  overflow: auto;
+  pointer-events: none;
+  user-select: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 0.35rem 0.5rem;
+  overscroll-behavior: contain;
+}
+
+.md-special-preview * {
+  pointer-events: none;
+}
+
+/* ── editing affordances */
+.md-editor-prose .ProseMirror-selectednode {
+  outline: none;
+}
+
+.md-editor-prose .ProseMirror-gapcursor::after {
+  border-top-color: var(--text);
+}
+
+.md-editor-prose p.is-editor-empty:first-child::before,
+.md-editor-prose .is-empty::before {
+  content: attr(data-placeholder);
+  float: inline-start;
+  height: 0;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.md-editor-prose ::selection {
+  background: color-mix(in oklab, var(--brand) 28%, transparent);
+}
+
+.md-editor-prose .md-formula ::selection {
+  background: color-mix(in oklab, var(--brand) 22%, transparent);
+}
+
+@media (max-width: 40rem) {
+  .md-editor-prose {
+    font-size: calc(var(--prose-size) - 1px);
+  }
+  .md-node-math-actions {
+    inset-block-start: -1.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-editor-prose .md-node-math {
+    transition: none;
+  }
+}
+
+@media print {
+  .md-node-math-actions,
+  .md-special-head {
+    display: none;
+  }
+}
+
+/* ── the same prose, compact, inside a form field (one chat bubble, one accordion item) */
+.md-mini-field .md-editor-prose {
+  min-height: inherit;
+  font-size: 0.95rem;
+  line-height: 1.95;
+}
+
+.md-mini-field .md-editor-prose p {
+  min-height: 0;
+}
+
+.md-mini-field .md-editor-prose > * + * {
+  margin-block-start: 0.5em;
+}
+
+.md-mini-surface .tiptap {
+  outline: none;
+}

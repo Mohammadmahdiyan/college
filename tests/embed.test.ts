@@ -1,4 +1,7 @@
+import { type ReactElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { createMarkdownProcessor } from '../src/lib/markdown.ts'
 import {
   detectProvider,
   instagramEmbedUrl,
@@ -108,5 +111,18 @@ describe('detectProvider / isHostAllowed', () => {
     expect(isHostAllowed('hadith.example.org', ['example.org'])).toBe(true)
     expect(isHostAllowed('example.org', ['example.org'])).toBe(true)
     expect(isHostAllowed('evilexample.org', ['example.org'])).toBe(false)
+  })
+})
+
+
+describe('raw HTML iframes in legacy articles', () => {
+  it('renders an iframe whose width/height arrive as numbers, not a crash', async () => {
+    // The old content has `<iframe width="640" height="360">`; the HTML property type makes height a number, which
+    // `cleanHeight` used to pass to `.trim()`, so the error boundary replaced the article with a failure message.
+    const processor = createMarkdownProcessor({})
+    const file = await processor.process('<iframe src="https://example.com" title="قاب نمونه" width="640" height="360"></iframe>')
+    const html = renderToStaticMarkup(file.result as ReactElement)
+    expect(html).not.toContain('failed')
+    expect(html.toLowerCase()).toContain('example.com')
   })
 })

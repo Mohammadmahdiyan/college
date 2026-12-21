@@ -1,23 +1,9 @@
 import type { MathJax3Config } from 'better-react-mathjax'
+import { mathJaxFontUrl } from './mathAssets'
 
 /** TeX extensions needed for university math, statistics, physics, logic and computer science notes. */
 export const mathJaxConfig: MathJax3Config = {
-  loader: {
-    load: [
-      '[tex]/ams',
-      '[tex]/physics',
-      '[tex]/cancel',
-      '[tex]/mhchem',
-      '[tex]/braket',
-      '[tex]/boldsymbol',
-      '[tex]/color',
-      '[tex]/mathtools',
-      '[tex]/bbox',
-      '[tex]/unicode',
-      '[tex]/noerrors',
-      '[tex]/noundefined',
-    ],
-  },
+  // No `loader.load`: the full build already contains these packages, so nothing has to be fetched later.
   tex: {
     packages: {
       '[+]': [
@@ -51,8 +37,8 @@ export const mathJaxConfig: MathJax3Config = {
       sgn: '\\operatorname{sgn}',
     },
   },
-  chtml: { scale: 1.05, displayAlign: 'center' },
+  chtml: { scale: 1.05, displayAlign: 'center', fontURL: mathJaxFontUrl },
   options: { enableMenu: false },
 }
 
-export const mathJaxSrc = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js'
+export { mathJaxSrc } from './mathAssets'

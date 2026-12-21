@@ -114,16 +114,12 @@ export function parseMarkdownFile(markdown: string): ParsedMarkdownFile {
           continue
         }
         const raw = line.slice(match[0].length).trim()
-        if (key === 'tags') {
-          settings.tags = parseYamlList(raw)
-        } else if (key === 'suggestions') {
-          index += 1
-          while (index < lines.length) {
-            const item = /^ {2}-\s*(.*)$/.exec(lines[index]) ?? /^-\s*(.*)$/.exec(lines[index])
-            if (!item) break
-            settings.suggestions.push(readYamlScalar(item[1].trim()))
-            index += 1
-          }
+        if (key === 'tags' || key === 'suggestions') {
+          // Both forms occur in old content: `tags: [a, b]` on one line, or a `- item` block below the key.
+          const list = raw.startsWith('[') ? { values: parseYamlList(raw), next: index + 1 } : readYamlBlockList(lines, index + 1)
+          if (key === 'tags') settings.tags = list.values
+          else settings.suggestions.push(...list.values)
+          index = list.next
           continue
         } else if (key === 'description') {
           settings.description = readYamlScalar(raw)
@@ -174,6 +170,19 @@ function readYamlScalar(value: string): string {
     }
   }
   return trimmed
+}
+
+/** A YAML block list (`- a`, then `- b`) that starts at `start`; `next` is the first line that is not an item. */
+function readYamlBlockList(lines: readonly string[], start: number): { values: string[]; next: number } {
+  const values: string[] = []
+  let index = start
+  while (index < lines.length) {
+    const item = /^\s*-\s+(.*)$/.exec(lines[index]) ?? /^\s*-$/.exec(lines[index])
+    if (!item) break
+    values.push(readYamlScalar((item[1] ?? '').trim()))
+    index += 1
+  }
+  return { values, next: index }
 }
 
 function parseYamlList(value: string): string[] {
