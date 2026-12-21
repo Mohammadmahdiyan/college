@@ -24,7 +24,7 @@ import {
   type BookPageDraft,
 } from '../lib/editorDoc'
 import { createZip } from '../lib/zip'
-import { MarkdownEditor } from '../components/editor/MarkdownEditor'
+import { RichTextEditor } from '../editor/ui/RichTextEditor'
 import type { ArticleOption } from '../components/editor/ElementDialog'
 import { Badge, Button, Card, Field, IconButton, Kbd, Modal } from '../components/editor/ui'
 import { normalizeDoubleClickSelection } from '../components/editor/textSelection'
@@ -595,24 +595,6 @@ export function EditorPage() {
     ),
     [draft.settings, draft.body, draft.collection, draft.pages.length, draft.extraFrontmatter],
   )
-  const previewBody = useMemo(() => {
-    let text = draft.body
-    for (const name of Object.keys(assets).sort((first, second) => second.length - first.length)) {
-      const pattern = new RegExp(`\\./${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9._-])`, 'g')
-      text = text.replace(pattern, () => assets[name].url)
-    }
-    return text
-  }, [draft.body, assets])
-  const previewPageBodies = useMemo(
-    () => draft.pages.map((page) =>
-      Object.keys(assets).sort((first, second) => second.length - first.length).reduce((text, name) => {
-        const pattern = new RegExp(`\\./${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9._-])`, 'g')
-        return text.replace(pattern, () => assets[name].url)
-      }, page.body),
-    ),
-    [draft.pages, assets],
-  )
-
   const usedAssets = Object.keys(assets).filter((name) => name === coverName || markdown.includes(`./${name}`))
   const missingFiles = useMemo(() => {
     const referenced = new Set<string>()
@@ -1541,35 +1523,28 @@ export function EditorPage() {
                       )}
                     </div>
                   )}
-                  <MarkdownEditor
-              key={draft.collection === 'books' && activePage > 0 ? `page-${draft.pages[activePage - 1]?.number ?? activePage}` : 'intro'}
-              value={draft.collection === 'books' && activePage > 0 ? draft.pages[activePage - 1]?.body ?? '' : draft.body}
-              onChange={(body) => {
-                if (draft.collection === 'books' && activePage > 0) {
-                  setDraft((current) => ({
-                    ...current,
-                    pages: current.pages.map((page, index) => index === activePage - 1 ? { ...page, body } : page),
-                  }))
-                } else {
-                  update({ body })
-                }
-              }}
-              previewValue={draft.collection === 'books' && activePage > 0 ? previewPageBodies[activePage - 1] ?? '' : previewBody}
-              fullMarkdown={draft.collection === 'books' && activePage > 0 ? draft.pages[activePage - 1]?.body ?? '' : markdown}
-              codeFiles={draft.collection === 'books'
-                ? [
-                    { label: 'index.md', markdown },
-                    ...[...draft.pages].sort((first, second) => first.number - second.number).map((page) => ({
-                      label: `pages/${page.number}.md`,
-                      markdown: page.label ? `---\ntitle: ${JSON.stringify(page.label)}\n---\n\n${page.body.trim()}\n` : page.body,
-                    })),
-                  ]
-                : undefined}
-              articles={articles}
-              registerFile={registerFile}
-              registerSticker={registerSticker}
-              replaceSticker={replaceSticker}
-              unregisterSticker={unregisterSticker}
+                  <RichTextEditor
+                    key={draft.collection === 'books' && activePage > 0 ? `page-${draft.pages[activePage - 1]?.number ?? activePage}` : 'intro'}
+                    value={draft.collection === 'books' && activePage > 0 ? draft.pages[activePage - 1]?.body ?? '' : draft.body}
+                    onChange={(body) => {
+                      if (draft.collection === 'books' && activePage > 0) {
+                        setDraft((current) => ({
+                          ...current,
+                          pages: current.pages.map((page, index) => index === activePage - 1 ? { ...page, body } : page),
+                        }))
+                      } else {
+                        update({ body })
+                      }
+                    }}
+                    resolveAsset={(src) => {
+                      const name = src.replace(/^\.\//, '')
+                      return assets[name]?.url
+                    }}
+                    articles={articles}
+                    registerFile={registerFile}
+                    registerSticker={registerSticker}
+                    replaceSticker={replaceSticker}
+                    unregisterSticker={unregisterSticker}
                   />
                   {draft.collection === 'books' && (
                     <Button type="button" variant="secondary" title="صفحهٔ بعد (افزودن صفحه) (Alt+P)" icon={<Plus aria-hidden="true" className="size-4" />} onClick={addBookPage} className="mt-3 w-full sm:w-auto">
@@ -1580,11 +1555,13 @@ export function EditorPage() {
               </div>
             )}
             {draft.collection !== 'books' && (
-              <MarkdownEditor
+              <RichTextEditor
                 value={draft.body}
                 onChange={(body) => update({ body })}
-                previewValue={previewBody}
-                fullMarkdown={markdown}
+                resolveAsset={(src) => {
+                  const name = src.replace(/^\.\//, '')
+                  return assets[name]?.url
+                }}
                 articles={articles}
                 registerFile={registerFile}
                 registerSticker={registerSticker}

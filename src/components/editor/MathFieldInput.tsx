@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { mathLiveFontsDirectory } from '../../lib/mathAssets'
 import { MathJax } from 'better-react-mathjax'
 import { MATH_SYMBOL_GROUPS } from '../../lib/mathSymbols'
-import { controlClassName } from './ui.styles'
 
 interface MathFieldElement extends HTMLElement {
   value: string
@@ -10,13 +10,12 @@ interface MathFieldElement extends HTMLElement {
 }
 
 /** A visual formula editor (MathLive) with a palette of university symbols; its value is LaTeX. */
-export function MathFieldInput({ value, onChange, id }: { value: string; onChange: (latex: string) => void; id: string }) {
+export function MathFieldInput({ value, onChange, id, initialGroup }: { value: string; onChange: (latex: string) => void; id: string; initialGroup?: string }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const fieldRef = useRef<MathFieldElement | null>(null)
   const onChangeRef = useRef(onChange)
   const [ready, setReady] = useState(false)
-  const [group, setGroup] = useState(MATH_SYMBOL_GROUPS[0].id)
-  const [showSource, setShowSource] = useState(false)
+  const [group, setGroup] = useState(() => MATH_SYMBOL_GROUPS.some((item) => item.id === initialGroup) ? initialGroup as string : MATH_SYMBOL_GROUPS[0].id)
 
   useEffect(() => {
     onChangeRef.current = onChange
@@ -27,7 +26,7 @@ export function MathFieldInput({ value, onChange, id }: { value: string; onChang
     let field: MathFieldElement | null = null
     void import('mathlive').then(({ MathfieldElement }) => {
       if (cancelled || !hostRef.current) return
-      MathfieldElement.fontsDirectory = 'https://cdn.jsdelivr.net/npm/mathlive@0.111.4/fonts'
+      MathfieldElement.fontsDirectory = mathLiveFontsDirectory
       MathfieldElement.soundsDirectory = null
       field = new MathfieldElement() as unknown as MathFieldElement
       const mathField = field
@@ -64,11 +63,6 @@ export function MathFieldInput({ value, onChange, id }: { value: string; onChang
       return
     }
     onChange(`${value}${latex}`)
-  }
-
-  function editSource(latex: string) {
-    onChange(latex)
-    if (fieldRef.current) fieldRef.current.value = latex
   }
 
   const current = MATH_SYMBOL_GROUPS.find((item) => item.id === group) ?? MATH_SYMBOL_GROUPS[0]
@@ -113,19 +107,6 @@ export function MathFieldInput({ value, onChange, id }: { value: string; onChang
         ))}
       </div>
 
-      <button type="button" className="justify-self-start text-xs text-[var(--info)] underline" onClick={() => setShowSource((open) => !open)}>
-        {showSource ? 'بستن کد LaTeX' : 'نمایش و ویرایش کد LaTeX'}
-      </button>
-      {showSource && (
-        <textarea
-          dir="ltr"
-          rows={3}
-          aria-label="کد LaTeX فرمول"
-          value={value}
-          onChange={(event) => editSource(event.target.value)}
-          className={`${controlClassName} font-mono text-sm`}
-        />
-      )}
     </div>
   )
 }

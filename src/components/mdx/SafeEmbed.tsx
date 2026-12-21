@@ -67,9 +67,11 @@ function cleanRatio(value: string | undefined, fallback: string): string {
   return /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(text) ? text : fallback
 }
 
-function cleanHeight(value: string | undefined): string | undefined {
-  if (!value) return undefined
-  const text = value.trim()
+function cleanHeight(value: string | number | undefined): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined
+  // A raw HTML `<iframe height="360">` reaches this component as the number 360 (the HTML property type), while a
+  // directive supplies a string; both mean the same thing.
+  const text = String(value).trim()
   if (/^\d+(\.\d+)?$/.test(text)) return `${text}px`
   return /^\d+(\.\d+)?(px|vh|rem)$/.test(text) ? text : undefined
 }

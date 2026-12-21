@@ -49,6 +49,7 @@ import { RawIframe, SafeEmbed } from './mdx/SafeEmbed'
 import { Source } from './mdx/Source'
 import { Emoji, Mini } from './mdx/InlineExtras'
 import { MathBlock } from './mdx/MathBlock'
+import { HonorificMark } from './math/HonorificMark'
 import { ChatMessage, ChatThread } from './mdx/ChatBlocks'
 import { normalizeDirectiveFences } from '../lib/directives'
 import { QUOTE_EXPAND_EVENT, normalizeQuotes } from '../lib/quotes'
@@ -571,25 +572,7 @@ function Honorific({
   height?: string
   verticalAlign?: string
 }) {
-  if (!file || !label || !/^[a-z]+\.svg$/.test(file)) return null
-
-  const imageUrl = `${import.meta.env.BASE_URL}honorifics/${file}`
-
-  return (
-    <span
-      role="img"
-      aria-label={label}
-      title={label}
-      className="markdown-honorific"
-      style={{
-        width: width ?? '1.8em',
-        height: height ?? '1.8em',
-        verticalAlign: verticalAlign ?? '-0.4em',
-        maskImage: `url("${imageUrl}")`,
-        WebkitMaskImage: `url("${imageUrl}")`,
-      }}
-    />
-  )
+  return <HonorificMark file={file} label={label} width={width} height={height} verticalAlign={verticalAlign} />
 }
 
 function Spoiler({

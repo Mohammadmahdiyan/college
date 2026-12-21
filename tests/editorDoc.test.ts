@@ -1,3 +1,4 @@
+import matter from 'gray-matter'
 import { describe, expect, it } from 'vitest'
 import {
   articleDirectory,
@@ -113,6 +114,18 @@ describe('index.md', () => {
       hidden: true,
     })
     expect(parsed.body).toBe('متن بدنه')
+  })
+
+  it('keeps tags that old files write as a block list below the key', () => {
+    // 12 of the 33 Weblogs index.md files use this YAML form; reading only `tags: [...]` silently emptied them.
+    const parsed = parseMarkdownFile(
+      ['---', 'adult: true', 'tags:', '  - روایات شیعه', '  - اصول کافی', 'suggestions:', '  - پرسش', '---', '', '# عنوان', '', 'متن'].join('\n'),
+    )
+    expect(parsed.settings.tags).toEqual(['روایات شیعه', 'اصول کافی'])
+    expect(parsed.settings.suggestions).toEqual(['پرسش'])
+    expect(parsed.extraFrontmatter).toEqual(['adult: true'])
+    const rebuilt = buildMarkdown(parsed.settings, parsed.body, parsed.pageCount, parsed.extraFrontmatter)
+    expect(matter(rebuilt).data).toMatchObject({ adult: true, tags: ['روایات شیعه', 'اصول کافی'], suggestions: ['پرسش'] })
   })
 
   it('parses Windows line endings from local Markdown files', () => {
