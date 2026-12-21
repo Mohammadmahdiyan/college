@@ -10,6 +10,8 @@ export interface EditorUIHooks {
   /** The full formula builder (palette, block/inline choice, LaTeX source as an option). */
   openMathDialog: (request: { latex: string; display: boolean; pos?: number }) => void
   openSpecialBlockEditor: (pos: number) => void
+  /** Opens the full visual editor of the coordinate plane at `pos`. */
+  openCartesianEditor?: (pos: number) => void
   /** `./photo.jpg` (a file that travels with the article) → a URL the browser can show. */
   resolveAsset: (src: string) => string
 }

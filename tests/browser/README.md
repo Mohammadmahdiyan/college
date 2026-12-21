@@ -27,7 +27,7 @@ node tests/browser/run-all.mjs
 ```
 
 Each file can also run on its own (`node tests/browser/formulas.mjs`); every check prints `PASS`/`FAIL` and the process
-exits non-zero when anything failed. The whole suite is 10 scenarios and 82 checks.
+exits non-zero when anything failed. The whole suite is 11 scenarios and 125 checks.
 
 Limits of this environment (also in `docs/EDITOR_AUDIT.md` §10): only portable Chromium 158 headless is available, so
 there is no Firefox/Safari, no physical phone, no Android touch-selection handles (the mobile scenario selects with
@@ -42,6 +42,7 @@ three taps) and no OS clipboard menu (it dispatches a `ClipboardEvent` with real
 | `persistence.mjs` | draft saved and restored after reload, undo/redo, phone width |
 | `blocks.mjs` | chat/accordion are forms with fields, never Markdown, in the page and in the dialog |
 | `every-block-form.mjs` | every structural block opens a form or a preview; raw HTML source is opt-in; a media address is a labelled field whose edit reaches the draft |
+| `cartesian.mjs` | the coordinate plane: sample chart, empty chart, ranges, opacity, add/edit points, mouse and touch drag, segment drawing, quadratic and rational functions, zoom, undo/redo, save/reload, public SVG, responsive width, touch, sanitised payload |
 | `mobile-touch.mjs` | 390×844 with real touch events: one-row toolbar, no sideways scroll, touch selection + bold, formula by taps, paste, reload |
 | `public.mjs` | an existing published article renders formulas from this origin only |
 | `saved-public.mjs` | writes an article, builds the site, opens its public page, then removes it again |

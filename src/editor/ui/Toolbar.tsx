@@ -233,6 +233,7 @@ export function Toolbar({
   onOpenLink,
   onOpenImage,
   onOpenTable,
+  onInsertCartesian,
   onPickElement,
   onPreview,
 }: {
@@ -242,6 +243,7 @@ export function Toolbar({
   onOpenLink: () => void
   onOpenImage: () => void
   onOpenTable: () => void
+  onInsertCartesian: () => void
   onPickElement: (element: EditorElement) => void
   onPreview: () => void
 }) {
@@ -446,6 +448,9 @@ export function Toolbar({
           </ToolButton>
           <ToolButton label="فرمول جدا" hint="وسط‌چین" onClick={() => onOpenMathBuilder({ display: true })}>
             <span className="text-xs font-bold">ƒ</span>
+          </ToolButton>
+          <ToolButton label="دستگاه مختصات" hint="نمودار تعاملی" onClick={onInsertCartesian}>
+            <span className="font-mono text-[11px]" dir="ltr">x·y</span>
           </ToolButton>
         </ToolGroup>
 

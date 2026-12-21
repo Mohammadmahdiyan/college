@@ -8,6 +8,7 @@ content/<category>/story/     reserved, independent category stories (not articl
 docs/COMPONENTS.md             cheat-sheet of every markdown directive
 docs/EDITOR.md                 how the writing editor works (model, formulas, pasting, round-trip)
 docs/EDITOR_AUDIT.md           the editor audit: browser evidence, CDN work, fixed defects, remaining limits
+docs/CARTESIAN.md              the coordinate-plane tool: storage format, architecture, tests, limits
 public/fonts/                  fonts.css + fonts.json + font files (pluggable)
 scripts/
   build-content.ts             content → src/generated + sitemap/rss/robots/_headers
@@ -22,6 +23,7 @@ src/
   components/                  shell, search, sidebar, lightbox, cover, font controls…
   components/mdx/              components behind markdown directives (SafeEmbed, Source, …)
   components/math/             Formula (the one MathJax renderer) + HonorificMark, shared with the editor
+  cartesian/                   coordinate plane: data model, safe expressions, geometry, shared SVG, visual editor
   editor/                      the writing editor: model, Markdown round-trip, math, clipboard, ui (see docs/EDITOR.md)
   layouts/                     ArticleLayout (the single page layout)
   lib/                         markdown pipeline, embed helpers, search, normalize, toc, appearance…

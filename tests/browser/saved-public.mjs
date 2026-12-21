@@ -36,6 +36,8 @@ try {
   await mkdir(ARTICLE, { recursive: true })
   await writeFile(path.join(ARTICLE, 'index.md'), `---\ntags: [آزمون, ویرایشگر]\n---\n\n${saved}\n`, 'utf8')
   execSync('npm run content', { cwd: ROOT, stdio: 'pipe' })
+  // The dev server watches content/ too; let its own refresh settle before opening the public route.
+  await new Promise((resolve) => setTimeout(resolve, 1500))
 
   const page2 = await page.context().newPage()
   const external = []
@@ -43,7 +45,7 @@ try {
     const url = request.url()
     if (!url.startsWith(BASE) && !url.startsWith('data:') && !url.startsWith('blob:')) external.push(url)
   })
-  await page2.goto(`${BASE}/media/sem1/audit-temp`, { waitUntil: 'domcontentloaded' })
+  await page2.goto(`${BASE}/media/sem1/audit-temp`, { waitUntil: 'networkidle' })
   await page2.waitForSelector('mjx-container', { timeout: 60_000 })
   await page2.waitForTimeout(1200)
   const text = await page2.locator('main').innerText()
@@ -53,11 +55,15 @@ try {
   record('the public page typesets the formulas', (await page2.locator('mjx-container').count()) >= 2, String(await page2.locator('mjx-container').count()))
   record('the public page shows no Markdown or LaTeX source', !/\\$|::chat|:::item|\\\\cos/.test(text), JSON.stringify(text.match(/\$|::chat|\\\\cos/g)))
   record('the public page loads nothing from a CDN', external.length === 0, JSON.stringify(external.slice(0, 4)))
-  await page2.screenshot({ path: shot('saved-public.png'), fullPage: true })
+  try {
+    await page2.screenshot({ path: shot('saved-public.png'), fullPage: false, timeout: 10_000 })
+  } catch (error) {
+    console.log(`screenshot skipped: ${error.message.split('\n')[0]}`)
+  }
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fa-IR', isMobile: true, hasTouch: true })
   const phonePage = await phone.newPage()
-  await phonePage.goto(`${BASE}/media/sem1/audit-temp`, { waitUntil: 'domcontentloaded' })
+  await phonePage.goto(`${BASE}/media/sem1/audit-temp`, { waitUntil: 'networkidle' })
   await phonePage.waitForSelector('mjx-container', { timeout: 60_000 })
   const overflow = await phonePage.evaluate(() => ({ scroll: document.documentElement.scrollWidth, inner: window.innerWidth }))
   record('the saved article fits a phone', overflow.scroll <= overflow.inner + 1, JSON.stringify(overflow))
