@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const scenarios = ['smoke', 'editing', 'formulas', 'paste', 'persistence', 'blocks', 'every-block-form', 'mobile-touch', 'cartesian', 'public', 'saved-public']
+const scenarios = ['smoke', 'editing', 'formulas', 'paste', 'persistence', 'blocks', 'every-block-form', 'mobile-touch', 'cartesian', 'cartesian-upgrade', 'public', 'saved-public']
 let failed = 0
 for (const scenario of scenarios) {
   const result = spawnSync(process.execPath, [path.join(here, `${scenario}.mjs`)], { stdio: 'inherit', env: process.env })

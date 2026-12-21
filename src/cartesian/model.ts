@@ -14,6 +14,8 @@
 
 export const CHART_VERSION = 1 as const
 export const CHART_LANGUAGE = 'cartesian'
+/** Sentinel for «follow the site theme». Resolved at render time by `src/cartesian/theme.ts`. */
+export const AUTO_COLOR = 'auto' as const
 
 export type LineDash = 'solid' | 'dashed' | 'dotted'
 
@@ -138,6 +140,7 @@ const NAMED_COLORS = new Set([
 export function sanitizeColor(value: unknown, fallback = '#334155'): string {
   if (typeof value !== 'string') return fallback
   const color = value.trim().toLowerCase()
+  if (color === AUTO_COLOR) return AUTO_COLOR
   if (NAMED_COLORS.has(color)) return color
   if (/^#[0-9a-f]{3}$/.test(color) || /^#[0-9a-f]{6}$/.test(color) || /^#[0-9a-f]{8}$/.test(color)) return color
   if (/^(?:rgb|rgba|hsl|hsla)\(\s*[\d.%\s,/-]+\)$/.test(color)) return color
@@ -179,10 +182,10 @@ export function createEmptyChart(): CartesianChartData {
   return {
     version: CHART_VERSION,
     view: { xMin: -6, xMax: 6, yMin: -6, yMax: 6 },
-    grid: { visible: true, step: 1, opacity: 0.28, width: 1, color: '#94a3b8' },
+    grid: { visible: true, step: 1, opacity: 0.28, width: 1, color: AUTO_COLOR },
     axes: {
-      colorX: '#1f2937',
-      colorY: '#1f2937',
+      colorX: AUTO_COLOR,
+      colorY: AUTO_COLOR,
       width: 1.6,
       arrows: true,
       names: true,
@@ -194,7 +197,7 @@ export function createEmptyChart(): CartesianChartData {
       positiveTicks: true,
     },
     display: {
-      background: '#ffffff',
+      background: AUTO_COLOR,
       showQuadrants: true,
       showOrigin: true,
       originPosition: 'sw',
@@ -299,6 +302,23 @@ export function defaultFunction(existing: readonly ChartFunction[] = []): ChartF
   }
 }
 
+/**
+ * The colour fields that follow the theme. A stored `'auto'` stays `'auto'`; the exact hex defaults written by the
+ * pre-theme versions (`#ffffff` background, `#94a3b8` grid, `#1f2937` axes) also become `'auto'`, so existing charts
+ * turn theme-aware without losing anything — anything else the user picked is kept verbatim.
+ */
+const LEGACY_THEME_DEFAULTS = {
+  background: ['#ffffff'],
+  grid: ['#94a3b8'],
+  axis: ['#1f2937'],
+} as const
+
+function themeColor(value: unknown, fallback: string, legacy: readonly string[]): string {
+  const sanitized = sanitizeColor(value, fallback)
+  if (sanitized !== AUTO_COLOR && legacy.includes(sanitized)) return AUTO_COLOR
+  return sanitized
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
 }
@@ -396,11 +416,11 @@ export function normalizeChartData(value: unknown): CartesianChartData {
       step: finiteNumber(grid.step, base.grid.step, 0.05, 100),
       opacity: finiteNumber(grid.opacity, base.grid.opacity, 0, 1),
       width: finiteNumber(grid.width, base.grid.width, 0.25, 8),
-      color: sanitizeColor(grid.color, base.grid.color),
+      color: themeColor(grid.color, base.grid.color, LEGACY_THEME_DEFAULTS.grid),
     },
     axes: {
-      colorX: sanitizeColor(axes.colorX, base.axes.colorX),
-      colorY: sanitizeColor(axes.colorY, base.axes.colorY),
+      colorX: themeColor(axes.colorX, base.axes.colorX, LEGACY_THEME_DEFAULTS.axis),
+      colorY: themeColor(axes.colorY, base.axes.colorY, LEGACY_THEME_DEFAULTS.axis),
       width: finiteNumber(axes.width, base.axes.width, 0.25, 12),
       arrows: axes.arrows !== false,
       names: axes.names !== false,
@@ -412,7 +432,7 @@ export function normalizeChartData(value: unknown): CartesianChartData {
       positiveTicks: axes.positiveTicks !== false,
     },
     display: {
-      background: sanitizeColor(display.background, base.display.background),
+      background: themeColor(display.background, base.display.background, LEGACY_THEME_DEFAULTS.background),
       showQuadrants: display.showQuadrants !== false,
       showOrigin: display.showOrigin !== false,
       originPosition: display.originPosition === 'ne' || display.originPosition === 'nw' || display.originPosition === 'se' || display.originPosition === 'sw'

@@ -14,7 +14,7 @@ src/editor/
   blocks/         reading and writing chat threads, long quotes, dividers, notes and `:::` directives with fields
   clipboard/      what arrives from the clipboard → editor blocks
   ui/             the writing surface: toolbar, dialogs, block editors, node views, styling
-src/cartesian/      the coordinate plane: model, safe expression engine, geometry, shared SVG, visual editor
+src/cartesian/      the coordinate plane: model, safe expression engine, geometry, theme palettes, typed quick-add, snap-to-grid, shared SVG, visual editor
 src/components/math/
   Formula.tsx     the one formula renderer (MathJax), shared by the editor and the article pages
   HonorificMark.tsx  the honorific picture `(ص)` …, shared by the editor and the article pages
@@ -36,7 +36,7 @@ src/components/math/
   preview next to the fields.
 - **Two constructs have no visual form at all**: a raw HTML block and an unknown directive. They show their preview,
   and their source only behind an explicit «ویرایش کد (پیشرفته)» disclosure.
-- **The coordinate plane** is inserted from «دستگاه مختصات» and edited in a full-screen visual tool: square grid, both axes with arrows and numbers, quadrants, points, shapes and functions. The block is a live SVG in the document; its saved form is a versioned `cartesian` fence. See `docs/CARTESIAN.md`.
+- **The coordinate plane** is inserted from «دستگاه مختصات» and edited in a full-screen visual tool: square grid, both axes with arrows and numbers, quadrants, points, shapes and functions. Chart colours follow the site's light/dark theme live (custom colours are kept), a typed quick-add box accepts `(2, 3)`, `x = 1`, `y = 2` and any safe expression, every element can be deleted with Delete/Backspace or the right-click menu (undoable), snap to grid pulls the pointer to grid lines in zoom-independent pixels, and the block is a live SVG in the document; its saved form is a versioned `cartesian` fence. See `docs/CARTESIAN.md`.
 - **Nothing in the normal flow shows Markdown or LaTeX.** There is no Markdown insert popover and no LaTeX text box;
   the formula is written with MathLive, the palette and the preview.
 - **Empty slots** of a template (`x^{□}`, `\frac{□}{□}`) are part of the visual editor; they are removed when the
