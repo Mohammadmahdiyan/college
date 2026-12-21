@@ -83,6 +83,37 @@ export const MathBlock = Node.create({
   ],
 })
 
+/** A coordinate plane. The block atom keeps the chart's structured JSON, never an image or raw markup. */
+export const CartesianPlane = Node.create({
+  name: 'cartesianPlane',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  draggable: true,
+  isolating: true,
+  addAttributes: () => ({
+    data: { default: '', parseHTML: (element: HTMLElement) => element.getAttribute('data-chart') ?? '' },
+  }),
+  parseHTML: () => [{ tag: 'div[data-cartesian-plane]' }],
+  renderHTML: ({ node, HTMLAttributes }) => [
+    'div',
+    mergeAttributes(HTMLAttributes, {
+      'data-cartesian-plane': 'true',
+      'data-chart': String(node.attrs.data ?? ''),
+      class: 'md-cartesian-block',
+    }),
+    'دستگاه مختصات',
+  ],
+  addCommands() {
+    return {
+      insertCartesianPlane:
+        (data: string) =>
+        ({ commands }) =>
+          commands.insertContent({ type: 'cartesianPlane', attrs: { data } }),
+    }
+  },
+})
+
 /**
  * Any project construct that is not edited as rich text (chat threads, galleries, embeds, accordions, long quotes,
  * dividers with text …). Its exact Markdown source is kept here and written back unchanged, so no feature of the
@@ -271,6 +302,7 @@ export function createModelExtensions(): AnyExtension[] {
     }),
     MathInline,
     MathBlock,
+    CartesianPlane,
     SpecialBlock,
     RawInline,
     HonorificNode,
@@ -291,6 +323,10 @@ declare module '@tiptap/core' {
     specialBlock: {
       /** Inserts a project construct from its exact Markdown source. */
       insertSpecialBlock: (source: string, kind?: string) => ReturnType
+    }
+    cartesianPlane: {
+      /** Inserts a coordinate plane from its versioned JSON payload. */
+      insertCartesianPlane: (data: string) => ReturnType
     }
   }
 }

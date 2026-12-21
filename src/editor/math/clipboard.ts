@@ -51,6 +51,7 @@ export function looksLikeMarkdown(text: string): boolean {
   if (/\*\*[^*\n]+\*\*|__[^_\n]+__|~~[^~\n]+~~|`[^`\n]+`/.test(text)) return true
   if (/^\s*(?:[-*+]|\d+[.)])\s+\S/m.test(text)) return true
   if (/^\s*>\s+\S/m.test(text)) return true
+  if (/^ {0,3}(?:`{3,}|~{3,})[\w-]*\s*$/m.test(text)) return true
   if (/!\[[^\]]*\]\([^)\s]+\)|\[[^\]]+\]\([^)\s]+\)/.test(text)) return true
   return false
 }

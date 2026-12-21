@@ -14,6 +14,7 @@ src/editor/
   blocks/         reading and writing chat threads, long quotes, dividers, notes and `:::` directives with fields
   clipboard/      what arrives from the clipboard → editor blocks
   ui/             the writing surface: toolbar, dialogs, block editors, node views, styling
+src/cartesian/      the coordinate plane: model, safe expression engine, geometry, shared SVG, visual editor
 src/components/math/
   Formula.tsx     the one formula renderer (MathJax), shared by the editor and the article pages
   HonorificMark.tsx  the honorific picture `(ص)` …, shared by the editor and the article pages
@@ -35,6 +36,7 @@ src/components/math/
   preview next to the fields.
 - **Two constructs have no visual form at all**: a raw HTML block and an unknown directive. They show their preview,
   and their source only behind an explicit «ویرایش کد (پیشرفته)» disclosure.
+- **The coordinate plane** is inserted from «دستگاه مختصات» and edited in a full-screen visual tool: square grid, both axes with arrows and numbers, quadrants, points, shapes and functions. The block is a live SVG in the document; its saved form is a versioned `cartesian` fence. See `docs/CARTESIAN.md`.
 - **Nothing in the normal flow shows Markdown or LaTeX.** There is no Markdown insert popover and no LaTeX text box;
   the formula is written with MathLive, the palette and the preview.
 - **Empty slots** of a template (`x^{□}`, `\frac{□}{□}`) are part of the visual editor; they are removed when the
@@ -85,7 +87,7 @@ this origin.
 
 - `npx vitest run` — unit and jsdom tests. Five tests fail on the base commit as well; the exact list and causes are in
   `docs/EDITOR_AUDIT.md` §3.
-- `node tests/browser/run-all.mjs` — the real-browser suite (Chromium through Playwright, 10 scenarios / 82 checks):
+- `node tests/browser/run-all.mjs` — the real-browser suite (Chromium through Playwright, 11 scenarios / 125 checks):
   selection, bold, power and index, formulas, pasting from ChatGPT, save/reload, the public page, undo/redo, a form for
   every structural block, touch on a 390 px phone and desktop widths. Setup in `tests/browser/README.md`.
 - `npx tsx scripts/audit-legacy-content.ts content [more roots…]` — round-trips real `*.md` files through the editor

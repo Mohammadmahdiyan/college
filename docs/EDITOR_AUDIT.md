@@ -36,7 +36,7 @@ APP_URL=http://localhost:5173/college CHROMIUM_LIB_PATH=/path/to/al2023/lib \
   node tests/browser/run-all.mjs
 ```
 
-**Result: 10/10 scenarios, 82/82 checks pass.** Screenshots are written next to the scripts
+**Result: 11/11 scenarios, 125/125 checks pass.** Screenshots are written next to the scripts
 (`tests/browser/*.png`, ignored by git). The two scenarios added in this round are `every-block-form.mjs` (every
 structural block opens a form or a typeset preview, and a media address is a labelled field) and `mobile-touch.mjs`
 (390×844, `hasTouch`, touch selection, toolbar, formula, paste, reload).
@@ -279,7 +279,7 @@ removed.
   `EditorPage.tsx`. The old error in `src/components/editor/MarkdownEditor.tsx` is gone because that file was removed
   (§10).
 - `npm run build` → succeeds; `dist/vendor/mathjax/tex-chtml-full.js` present; `dist` = 5.2 MB.
-- `node tests/browser/run-all.mjs` → **10/10 scenarios, 82/82 checks**; page console errors empty in every scenario.
+- `node tests/browser/run-all.mjs` → **11/11 scenarios, 125/125 checks** (including the coordinate-plane scenario); page console errors empty in every scenario.
 
 ## 10. What is still not perfect
 

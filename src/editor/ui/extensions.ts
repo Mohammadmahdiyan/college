@@ -3,6 +3,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import {
   EmojiNode,
   HonorificNode,
+  CartesianPlane,
   MathBlock,
   MathInline,
   MiniNode,
@@ -11,6 +12,7 @@ import {
   createModelExtensions,
 } from '../model/extensions.ts'
 import { MathBlockView, MathInlineView } from './FormulaNodeView.tsx'
+import { CartesianNodeView } from './CartesianNodeView.tsx'
 import { EmojiView, HonorificView, ImageView, MiniView, RawInlineView, SpecialBlockView } from './BlockNodeViews.tsx'
 import Image from '@tiptap/extension-image'
 
@@ -31,6 +33,8 @@ export function createEditorExtensions(): AnyExtension[] {
         return MathBlock.extend({ addNodeView: () => ReactNodeViewRenderer(MathBlockView) })
       case 'specialBlock':
         return SpecialBlock.extend({ addNodeView: () => ReactNodeViewRenderer(SpecialBlockView) })
+      case 'cartesianPlane':
+        return CartesianPlane.extend({ addNodeView: () => ReactNodeViewRenderer(CartesianNodeView) })
       case 'rawInline':
         return RawInline.extend({ addNodeView: () => ReactNodeViewRenderer(RawInlineView, { as: 'span' }) })
       case 'honorific':

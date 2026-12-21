@@ -9,6 +9,7 @@ import { appendInline, mark, withMarks } from '../model/types.ts'
 import { inlineNodesFromText } from './inline-syntax.ts'
 import { inlineNodesFromHtml, inlineNodesFromElement } from './html.ts'
 import { normalizeLatex } from '../math/latex.ts'
+import { CHART_LANGUAGE, encodeChartData, migrateChartData } from '../../cartesian/model.ts'
 
 /**
  * Markdown → editor document.
@@ -444,13 +445,25 @@ function blocksFromNodes(nodes: readonly MdNode[], context: ParseContext): NodeJ
         })
         break
       }
-      case 'code':
+      case 'code': {
+        // A chart is stored as a normal fenced block so other tools can read the article, but it is decoded into a
+        // typed atom here. Invalid JSON falls back to a code block, so no content is ever silently lost.
+        if ((node.lang ?? '').toLowerCase() === CHART_LANGUAGE) {
+          try {
+            const decoded = migrateChartData(JSON.parse(node.value?.trim() || '{}'))
+            blocks.push({ type: 'cartesianPlane', attrs: { data: encodeChartData(decoded) } })
+            break
+          } catch {
+            // Fall through to the ordinary code block.
+          }
+        }
         blocks.push({
           type: 'codeBlock',
           attrs: { language: node.lang ?? '' },
           ...(node.value ? { content: [{ type: 'text', text: node.value }] } : {}),
         })
         break
+      }
       case 'thematicBreak':
         blocks.push({ type: 'horizontalRule' })
         break

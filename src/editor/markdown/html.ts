@@ -3,6 +3,7 @@ import { appendInline, mark, withMarks } from '../model/types.ts'
 import { mathMlElementToLatex, texAnnotationFromMathMl } from '../math/mathml.ts'
 import { normalizeLatex } from '../math/latex.ts'
 import { inlineNodesFromText } from './inline-syntax.ts'
+import { decodeChartData, encodeChartData } from '../../cartesian/model.ts'
 
 /**
  * HTML → editor nodes. Two callers use it:
@@ -342,6 +343,18 @@ export function blocksFromChildren(parent: Element | DocumentFragment): NodeJson
     if (child.nodeType !== 1) continue
     const element = child as Element
     if (SKIP.has(tagOf(element))) continue
+    // Our own chart node copies its structured payload into the clipboard HTML as well as the Markdown.
+    if (element.hasAttribute('data-cartesian-plane') && element.hasAttribute('data-chart')) {
+      flush()
+      try {
+        const data = decodeChartData(element.getAttribute('data-chart') ?? '')
+        blocks.push({ type: 'cartesianPlane', attrs: { data: encodeChartData(data) } })
+      } catch {
+        // A corrupt payload is left to the ordinary block reader below.
+        blocks.push(...blockFromElement(element))
+      }
+      continue
+    }
     if (BLOCK_TAGS.has(tagOf(element)) || element.hasAttribute('data-special-block') || tagOf(element) === 'TABLE') {
       flush()
       blocks.push(...blockFromElement(element))

@@ -12,6 +12,8 @@ import { Toolbar } from './Toolbar'
 import { MathDialog } from './MathDialog'
 import { ImageDialog, LinkDialog, TableDialog } from './dialogs'
 import { BlockEditorDialog } from './BlockEditorDialog'
+import { CartesianEditor } from '../../cartesian/CartesianEditor'
+import { createSampleChart, decodeChartData, encodeChartData, type CartesianChartData } from '../../cartesian/model'
 import { createInlineMathEditBus, setUIHooks, type EditorUIHooks } from './storage'
 import { deleteNodeAt, updateNodeAt } from './transactions'
 import { markdownToDocJson } from '../markdown/parse'
@@ -94,6 +96,12 @@ export function RichTextEditor({
   const [previewMarkdown, setPreviewMarkdown] = useState('')
   const [elementDialog, setElementDialog] = useState<{ element: EditorElement; text: string } | null>(null)
   const [specialDialog, setSpecialDialog] = useState<{ pos: number; kind: string; source: string } | null>(null)
+  const [cartesianDialog, setCartesianDialog] = useState<{
+    mode: 'insert' | 'edit'
+    pos?: number
+    from: number
+    data: CartesianChartData
+  } | null>(null)
 
   const flush = useCallback((editor: Editor | null) => {
     if (!editor) return
@@ -319,6 +327,37 @@ export function RichTextEditor({
     if (pos !== null) requestInlineEdit(pos)
   }, [editor, requestInlineEdit])
 
+  const openCartesianEditor = useCallback((pos: number) => {
+    if (!editor) return
+    const node = editor.state.doc.nodeAt(pos)
+    if (!node || node.type.name !== 'cartesianPlane') return
+    const { from } = editor.state.selection
+    setCartesianDialog({ mode: 'edit', pos, from, data: decodeChartData(String(node.attrs.data ?? '')) })
+  }, [editor])
+
+  const openCartesianInsert = useCallback(() => {
+    if (!editor) return
+    const { from } = editor.state.selection
+    setCartesianDialog({ mode: 'insert', from, data: createSampleChart() })
+  }, [editor])
+
+  const submitCartesian = useCallback((data: CartesianChartData) => {
+    if (!editor || !cartesianDialog) return
+    const encoded = encodeChartData(data)
+    if (cartesianDialog.mode === 'edit' && cartesianDialog.pos !== undefined) {
+      updateNodeAt(editor, cartesianDialog.pos, { data: encoded })
+    } else {
+      editor.chain().focus().insertContentAt(cartesianDialog.from, { type: 'cartesianPlane', attrs: { data: encoded } }).run()
+    }
+    setCartesianDialog(null)
+  }, [editor, cartesianDialog])
+
+  const deleteCartesian = useCallback(() => {
+    if (!editor || !cartesianDialog) return
+    if (cartesianDialog.mode === 'edit' && cartesianDialog.pos !== undefined) deleteNodeAt(editor, cartesianDialog.pos)
+    setCartesianDialog(null)
+  }, [editor, cartesianDialog])
+
   const openSpecialBlockEditor = useCallback((pos: number) => {
     if (!editor) return
     const node = editor.state.doc.nodeAt(pos)
@@ -338,10 +377,11 @@ export function RichTextEditor({
         setMathDialog({ mode: pos === undefined ? 'insert' : 'edit', latex, display, pos, from, to })
       },
       openSpecialBlockEditor,
+      openCartesianEditor,
       resolveAsset,
     }
     setUIHooks(editor, hooks)
-  }, [editor, mathBus, openSpecialBlockEditor, requestInlineEdit, resolveAsset])
+  }, [editor, mathBus, openCartesianEditor, openSpecialBlockEditor, requestInlineEdit, resolveAsset])
 
   // Image node views read the file mapping through storage: after a file is added they refresh once.
   useEffect(() => {
@@ -357,12 +397,16 @@ export function RichTextEditor({
       requestInlineEdit(selection.from)
       return true
     }
+    if (nodeAfter && nodeAfter.type.name === 'cartesianPlane') {
+      openCartesianEditor(selection.from)
+      return true
+    }
     if (nodeAfter && nodeAfter.type.name === 'specialBlock') {
       openSpecialBlockEditor(selection.from)
       return true
     }
     return false
-  }, [editor, openSpecialBlockEditor, requestInlineEdit])
+  }, [editor, openCartesianEditor, openSpecialBlockEditor, requestInlineEdit])
 
   useEffect(() => {
     actionsRef.current = {
@@ -499,6 +543,7 @@ export function RichTextEditor({
           onOpenLink={openLink}
           onOpenImage={openImage}
           onOpenTable={() => setTableOpen(true)}
+          onInsertCartesian={openCartesianInsert}
           onPickElement={pickElement}
           onPreview={openPreview}
         />
@@ -614,6 +659,18 @@ export function RichTextEditor({
           onClose={() => setSpecialDialog(null)}
           onSubmit={submitSpecialBlock}
           onDelete={deleteSpecialBlock}
+        />
+      )}
+
+      {cartesianDialog && (
+        <CartesianEditor
+          key={`${cartesianDialog.mode}-${cartesianDialog.pos ?? 'new'}`}
+          open
+          mode={cartesianDialog.mode}
+          initialData={cartesianDialog.data}
+          onClose={() => setCartesianDialog(null)}
+          onSave={submitCartesian}
+          onDelete={cartesianDialog.mode === 'edit' ? deleteCartesian : undefined}
         />
       )}
 

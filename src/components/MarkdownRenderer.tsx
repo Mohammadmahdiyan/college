@@ -17,6 +17,8 @@ import { ChevronDown, ChevronUp, Copy, ExternalLink, Link2, Quote } from 'lucide
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { copyToClipboard } from '../lib/clipboard'
+import { CartesianChart } from '../cartesian/CartesianChart'
+import { CHART_LANGUAGE, decodeChartData } from '../cartesian/model'
 import { createMarkdownProcessor, type MarkdownComponents } from '../lib/markdown'
 import { withMdxErrorBoundary } from '../lib/mdx-component'
 import {
@@ -369,8 +371,19 @@ function Pre({ children }: ComponentPropsWithoutRef<'pre'>) {
   const languageClass = codeElement?.props.className
   const language = languageClass?.match(/(?:^|\s)language-([\w-]+)/)?.[1] ?? 'code'
   const codeText = textFromNode(codeElement?.props.children ?? children).replace(/\n$/, '')
+  const chartData = useMemo(() => {
+    if (language !== CHART_LANGUAGE) return null
+    try {
+      JSON.parse(codeText)
+      return decodeChartData(codeText)
+    } catch {
+      // Malformed JSON stays a code block instead of silently becoming an empty chart.
+      return null
+    }
+  }, [language, codeText])
 
   useEffect(() => {
+    if (chartData) return
     let cancelled = false
     highlightCode(codeText, language).then(
       (html) => {
@@ -381,7 +394,7 @@ function Pre({ children }: ComponentPropsWithoutRef<'pre'>) {
     return () => {
       cancelled = true
     }
-  }, [codeText, language])
+  }, [chartData, codeText, language])
 
   async function copyCode() {
     try {
@@ -394,6 +407,14 @@ function Pre({ children }: ComponentPropsWithoutRef<'pre'>) {
   }
 
   const html = highlighted?.code === codeText ? highlighted.html : null
+
+  if (chartData) {
+    return (
+      <div className="not-prose my-6" data-cartesian-public="true">
+        <CartesianChart data={chartData} editable={false} label="دستگاه مختصات" />
+      </div>
+    )
+  }
 
   return (
     <div className="not-prose my-6 overflow-hidden rounded-[var(--radius-md)] bg-[var(--code-bg)] text-[var(--code-text)]">

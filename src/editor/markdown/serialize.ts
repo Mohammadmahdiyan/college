@@ -3,6 +3,7 @@ import type { MarkJson, NodeJson } from '../model/types.ts'
 import { escapeDollarInLatex } from '../math/latex.ts'
 import { escapeHtmlModeText, escapeInlineText, escapeLabel, markdownTitle, markdownUrl, protectLineStarts } from './escape.ts'
 import { markdownToDocJson } from './parse.ts'
+import { CHART_LANGUAGE, decodeChartData, encodeChartData } from '../../cartesian/model.ts'
 
 /**
  * Editor document → Markdown.
@@ -483,6 +484,14 @@ function codeBlockToMarkdown(node: PMNode): string {
   return `${fence}${language}\n${text}\n${fence}`
 }
 
+function cartesianToMarkdown(node: PMNode): string {
+  // Re-encode defensively: the canonical JSON keeps saved files stable and drops unknown keys.
+  const data = encodeChartData(decodeChartData(String(node.attrs.data ?? '')))
+  let fence = '```'
+  while (data.includes(fence)) fence += '`'
+  return `${fence}${CHART_LANGUAGE}\n${data}\n${fence}`
+}
+
 function specialBlockSource(node: PMNode): string {
   return String(node.attrs.source ?? '').replace(/^\n+|\n+$/g, '')
 }
@@ -513,6 +522,8 @@ function serializeBlock(node: PMNode, options: SerializeOptions = {}): string {
       return listToMarkdown(node)
     case 'codeBlock':
       return codeBlockToMarkdown(node)
+    case 'cartesianPlane':
+      return cartesianToMarkdown(node)
     case 'horizontalRule':
       return '---'
     case 'table':

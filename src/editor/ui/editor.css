@@ -470,3 +470,27 @@ md-math-field:focus-within,
 .md-mini-surface .tiptap {
   outline: none;
 }
+
+/* The coordinate plane is a live preview of the public SVG, not raw source. */
+.md-editor-prose .md-cartesian-block {
+  border-style: solid;
+  background: var(--surface);
+  padding: 0.5rem;
+}
+
+.md-cartesian-preview {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+.md-cartesian-preview .md-cartesian-block,
+.md-cartesian-preview > div {
+  pointer-events: auto;
+}
+
+/* The chart editor needs a wide canvas on desktop; Tailwind's base modal width is too narrow for it. */
+.md-cartesian-dialog {
+  max-width: min(96vw, 88rem) !important;
+}
