@@ -958,6 +958,47 @@ zip را در **ریشهٔ پروژه** باز کنید (پوشهٔ `content` ک
 
 </details>
 
+## ۳۳. ویرایشگر ریاضی و دستگاه مختصات دکارتی
+
+<details>
+<summary>بخش «دستگاه مختصات» در نوار ابزار ویرایشگر (<code>/editor</code>): رسم نقطه و شکل با ماوس، ورود تایپی (<code>(2, 3)</code>، <code>x = 1</code>، <code>y = 2</code>، <code>y = x^2</code>)، جذب به شبکه (Snap)، حذف هر عنصر با Delete/Backspace/راست‌کلیک و Undo، تم روشن/تیرهٔ زنده و نمایش نمودار ذخیره‌شده در صفحهٔ عمومی — همه به‌صورت SVG.</summary>
+
+این ابزار در همان ویرایشگرِ بخش ۳۱ قرار دارد و یک **بلوک زندهٔ SVG** به متن مقاله اضافه می‌کند؛ فرمول‌های ریاضی با «ƒ» و دستگاه مختصات با همان دکمه از نوار ابزار درج می‌شوند.
+
+**باز کردن:** در ویرایشگر روی دکمهٔ «دستگاه مختصات» (hint: «نمودار تعاملی») در نوار ابزار بزنید؛ لایهٔ تمام‌صفحه با نمودار نمونه باز می‌شود. با «انصراف» چیزی درج نمی‌شود؛ با «ذخیره» نمودار به متن مقاله اضافه می‌شود. برای ویرایش دوباره، روی خودِ بلوک دوبار کلیک کنید یا دکمهٔ مداد «ویرایش نمودار» را بزنید؛ سطل «حذف نمودار» روی بلوک کل بلوک را حذف می‌کند.
+
+**رسم و ویرایش نقطه‌ها و شکل‌ها:** دکمهٔ «ابزار نقطه» را بزنید و روی نمودار کلیک کنید تا نقطه اضافه شود؛ سپس از تب «نقطه‌ها» رنگ، اندازه، برچسب، نمایش مختصات و «نام نقطه» را عوض کنید. شکل‌ها (پاره‌خط، خط، نیم‌خط، بردار، چندضلعی، مثلث، مستطیل، دایره، موازی و عمود) از تب «شکل‌ها» با آیکون «+» اضافه می‌شوند؛ مختصات رئوس هم عددمحور قابل ویرایش است هم با درگ زنده روی نمودار. هر عنصر را کلیک کنید تا انتخاب شود (حلقهٔ خط‌چین دورش می‌نشیند).
+
+**ورود تایپی مختصات و معادلات:** در بالای لایه کادر «ورود سریع» هست؛ عبارت را تایپ کنید و Enter بزنید. هر ورودی یک **عنصر مستقل** می‌شود (قابل ویرایش، مخفی‌کردن/دوباره‌نمایش‌دادن و حذف):
+
+```text
+(2, 3)     ← یک نقطه در مختصات دقیق (2, 3)
+x = 1      ← خط عمودی در x = 1 (عنصر خط واقعی، نه متن)
+y = 2      ← خط افقی در y = 2 (عنصر خط واقعی، نه متن)
+y = x^2    ← سهمی، از همان موتور امن توابع
+y = 1/x    ← تابع کسری؛ به دو شاخهٔ جدا تقسیم می‌شود (مجانب)
+```
+
+عبارتِ نامعتبر اضافه نمی‌شود و یک پیام خطای فارسی (`role="alert"`) نشان داده می‌شود. هیچ‌گاه `eval` یا `new Function` اجرا نمی‌شود و ساختار عبارت‌ها با همان پارسر امنِ توابع بررسی می‌شود.
+
+**حذف عناصر و Undo/Redo:** هر عنصر (نقطه، شکل، تابع) را با کلیک انتخاب کنید و بعد با یکی از این راه‌ها حذفش کنید: دکمهٔ **Delete** یا **Backspace** از صفحه‌کلید، دکمهٔ زبالهٔ کنار خودِ عنصر در پانل تنظیماتش، یا راست‌کلیک روی عنصر و انتخاب «حذف …» از منوی زمینه. همهٔ این مسیرها حذف را در تاریخچهٔ پس‌وگرد ثبت می‌کنند: `Ctrl/⌘+Z` بازگردانی می‌کند، `Ctrl/⌘+Shift+Z` یا `Ctrl+Y` دوباره حذف می‌کند. در همان منوی زمینه (و پانل «بازنشانی») گزینهٔ «پاک‌کردن همهٔ عناصر…» هست که با تأیید صریح همهٔ عنصرهای رسم‌شده را یک‌جا حذف می‌کند (شبکه و محورها باقی می‌مانند) و با Undo برمی‌گردند.
+
+**Snap (جذب به شبکه):** آیکون آهنربا در نوار ابزار (aria-label «گیرش شبکه (Snap)») یا همان نام در پانل «گیرش (Snap)» آن را روشن/خاموش می‌کند. گام شبکه را می‌توانید روی 1، 0.5، 0.25 یا 0.1 تنظیم کنید («گام شبکه») و شعاع جذب را برحسب **پیکسل واقعی صفحه** بین ۴ تا ۳۰ تغییر دهید؛ چون شعاع برحسب پیکسل است، جذب در هر درجهٔ بزرگ‌نمایی درست کار می‌کند. نزدیک‌تر از شعاع جذب، هر محور مستقل به نزدیک‌ترین خط شبکه جذب می‌شود (مثل smart guides)؛ خارج از شعاع حرکت آزاد است. هنگام جذب، یک ضربدر روی نقطهٔ جذب‌شده و مختصات دقیق «(x, y)» کنار نشانگر نشان داده می‌شود. تنظیمات روی همان مرورگر (localStorage) نگه‌داری می‌شود.
+
+**تم روشن/تیره:** نمودار، لایهٔ تمام‌صفحه، پنل‌های تنظیمات، نوار ابزار و منوی زمینه همه از همان تم روشن/تیرهٔ سایت استفاده می‌کنند (بدون refresh)؛ تغییر تم بلافاصله اعمال می‌شود. رنگ‌هایی که خودتان انتخاب کرده‌اید هرگز با تغییر تم عوض نمی‌شوند؛ با چک‌باکس «پیروی از تم (روشن/تیره)» هر رنگ را دوباره به تم می‌سپارید.
+
+**ذخیره‌سازی و صفحهٔ عمومی:** نمودار به‌صورت JSON ساختاریافتهٔ نسخه‌دار در یک fence ِ `cartesian` داخل خودِ md ذخیره می‌شود. در مقالهٔ عمومی، همان SVG با همان داده نمایش داده می‌شود (بدون هیچ ابزار ویرایش، zoom/pan یا خوانشگر مختصات). نمودار روی صفحهٔ عمومی عمداً ایستا است.
+
+**محدودیت‌های واقعی که باید بدانید (از [docs/CARTESIAN.md](docs/CARTESIAN.md)):**
+
+- زبان عبارت‌ها یک پارسر امن کوچک است، نه سیستم جبر نمادین: `|x|` را به‌صورت `abs(x)` بنویسید؛ فاکتوریل و ترکیب ضمنی مثل `sin cos x` پشتیبانی نمی‌شوند.
+- اعداد روی محورها لاتین‌اند (قرارداد ریاضی)؛ رابطِ اطراف فارسی است.
+- zoom/pan/جذب و خوانشگر مختصات فقط در ویرایشگر فعال‌اند؛ صفحهٔ عمومی نمودار ایستا را نشان می‌دهد.
+- در تست خودکار، درگ لمسی پوشش داده شده ولی Pinch با دو انگشت نه.
+- شناسایی مجانب (مثل `1/x`) یک heuristic عددی است؛ پرش‌های ناپیوستهٔ متناهی بدون pole تشخیص داده نمی‌شوند.
+
+</details>
+
 ---
 
 # English
@@ -1085,5 +1126,44 @@ Set `siteUrl` in `src/site.config.ts`. Generated: `sitemap.xml`, `robots.txt`, `
 Image missing → keep it beside `index.md` and use `./file`. New tag unstyled → register it in `directiveNames` and the component map. Empty iframe → the source blocks framing, use `:::source`. Invalid folder name / slug conflict → rename the folder (it is the URL). "no title found" → add a `# Title` line.
 
 </details>
-#   c o l l e g e  
- 
+
+## The math editor and the Cartesian coordinate plane (`/editor`)
+
+<details>
+<summary>The «دستگاه مختصات» button in the editor toolbar: draw points and shapes with the mouse, type coordinates and equations, snap to grid, delete any element with Delete/Backspace/right-click (undoable), live light/dark themes and the saved chart on the public page — all SVG.</summary>
+
+This tool lives inside the editor described in the section above and adds a **live SVG block** to the article; formulas are inserted with «ƒ» and the coordinate plane with the same toolbar button.
+
+**Open it:** in the editor press «دستگاه مختصات» (hint: «نمودار تعاملی») in the toolbar; a full-screen editor opens with a sample chart. «انصراف» inserts nothing; «ذخیره» adds the chart to the article. To edit it again, double-click the block or press the pencil («ویرایش نمودار»); the trash («حذف نمودار») on the block removes the whole block.
+
+**Draw & edit points and shapes:** pick the point tool («ابزار نقطه») and click the canvas; then set colour, size, label and coordinate display in the «نقطه‌ها» tab. Shapes (segment, line, ray, vector, polygon, triangle, rectangle, circle, parallel and perpendicular lines) are added from the «شکل‌ها» tab; vertices are editable numerically and by dragging. Click any element to select it (a dashed ring marks it).
+
+**Typed coordinates & equations:** the «ورود سریع» (quick add) box sits at the top; type and press Enter. Each entry becomes an **independent element** (editable, hideable/showable again, deletable):
+
+```text
+(2, 3)     ← a point at exact coordinates
+x = 1      ← a vertical line at x = 1 (a real line element, not text)
+y = 2      ← a horizontal line at y = 2 (a real line element, not text)
+y = x^2    ← a parabola, compiled by the same safe expression engine
+y = 1/x    ← a rational function, split into two branches at the asymptote
+```
+
+Invalid input adds nothing and shows a readable Persian error (`role="alert"`). Neither `eval` nor `new Function` is ever used; expressions go through the same safe parser as plotted functions.
+
+**Deleting & undo/redo:** select an element with a click, then delete it with **Delete** or **Backspace**, the trash button next to that element in its own settings panel, or **right-click → «حذف …»**. Every path records the deletion in history: `Ctrl/⌘+Z` restores, `Ctrl/⌘+Shift+Z` or `Ctrl+Y` re-deletes. The same context menu (and the «بازنشانی» panel) offers «پاک‌کردن همهٔ عناصر…», which clears every drawn element after an explicit confirmation (grid and axes survive) and is undoable.
+
+**Snap to grid:** the magnet toggle in the toolbar (aria-label «گیرش شبکه (Snap)») or the same switch in the «گیرش (Snap)» panel turns it on/off. Pick the step — 1, 0.5, 0.25 or 0.1 («گام شبکه») — and the radius in **actual screen pixels** (4–30 px); because the radius is in pixels, snapping behaves correctly at every zoom level. Closer than the radius, each axis snaps independently to the nearest grid line (smart guides); beyond it the pointer moves freely. While snapped, a crosshair marks the target and the exact snapped «(x, y)» is shown next to the pointer. The setting is remembered in the browser (localStorage).
+
+**Light/dark themes:** chart, dialog, panels, toolbar and context menu all follow the site theme live — no reload needed. Colours you picked are never rewritten by a theme switch; opt back in per colour with «پیروی از تم (روشن/تیره)».
+
+**Saving & the public page:** the chart is stored as versioned structured JSON inside a `cartesian` fence in the Markdown file. The public article renders the same SVG from the same data (no editing chrome, no zoom/pan, no coordinate readout) — intentionally static.
+
+**Real limits (from [docs/CARTESIAN.md](docs/CARTESIAN.md)):**
+
+- The expression language is a small safe parser, not a CAS: write `abs(x)` instead of `|x|`; no factorial and no implicit composition like `sin cos x`.
+- Axis numbers use Latin digits (mathematical convention); the surrounding UI is Persian.
+- Zoom/pan/snap and the coordinate readout exist only in the editor; the public page shows a static chart.
+- The automated phone test covers touch dragging, not two-finger pinch.
+- Asymptote detection (`1/x`) is a numeric heuristic; finite jump discontinuities without a pole are not detected.
+
+</details>
