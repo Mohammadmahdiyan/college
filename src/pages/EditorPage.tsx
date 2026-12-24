@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Download, FileText, Folder, FolderPlus, Lock, PenLine, Pencil, Plus, Settings2, Trash2, Upload, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, ChevronLeft, ChevronUp, Copy, Download, FileText, Folder, FolderPlus, Lock, PenLine, Pencil, Plus, Settings2, Trash2, Upload, X } from 'lucide-react'
 import { ToastContainer, toast } from 'react-toastify'
 import { fetchBookPage, siteCollections, type CollectionId } from '../lib/collections'
 import {
@@ -540,11 +540,14 @@ export function EditorPage() {
     }
     const newKey = `${renaming.key.slice(0, renaming.key.lastIndexOf('/'))}/${newName}`
     const renamedPath = renamePrefix([[collection, ...draft.path].join('/')], renaming.key, newKey)[0].split('/').slice(1)
-    update({ created: renamePrefix(draft.created, renaming.key, newKey), path: renamedPath })
-    setSelectedFolder(newName)
+    // Enter = done: the saved folder becomes the current folder (breadcrumb content/.../name),
+    // so the user never has to press Enter twice or click the folder afterwards.
+    const enteredPath = renamedPath.length > 0 && renamedPath[renamedPath.length - 1] === newName ? renamedPath : [...renamedPath, newName]
+    update({ created: renamePrefix(draft.created, renaming.key, newKey), path: enteredPath })
+    setSelectedFolder('')
     setRenaming(null)
     setRenameError('')
-    focusFolder(newName)
+    window.requestAnimationFrame(() => folderSectionRef.current?.focus())
   }
 
   function removeFolder(name: string) {
@@ -664,6 +667,8 @@ export function EditorPage() {
       return
     }
     if (event.key === 'Enter' && selectedFolder && foldersHere.includes(selectedFolder)) {
+      // The folder's name button handles Enter itself (navigate for existing folders, rename for new ones).
+      if (event.target instanceof HTMLElement && event.target.closest('[data-folder-name]')) return
       event.preventDefault()
       update({ path: [...draft.path, selectedFolder] })
       setSelectedFolder('')
@@ -1082,7 +1087,14 @@ export function EditorPage() {
                                 aria-current={selected ? 'true' : undefined}
                                 disabled={draft.editingExisting}
                                 onFocus={() => setSelectedFolder(name)}
+                                title={isNew ? `کلیک برای تغییر نام ${name}` : `ورود به ${name}`}
                                 onClick={() => {
+                                  if (isNew) {
+                                    setSelectedFolder(name)
+                                    setRenaming({ key, value: name })
+                                    setRenameError('')
+                                    return
+                                  }
                                   update({ path: [...draft.path, name] })
                                   setSelectedFolder('')
                                 }}
@@ -1093,6 +1105,7 @@ export function EditorPage() {
                               </Button>
                               {isNew ? (
                                 <>
+                                  <IconButton label={`ورود به ${name}`} className="size-11" onClick={() => { update({ path: [...draft.path, name] }); setSelectedFolder('') }}><ChevronLeft aria-hidden="true" className="size-5" /></IconButton>
                                   <IconButton label={`تغییر نام ${name}`} className="size-11" onClick={() => { setSelectedFolder(name); setRenaming({ key, value: name }); setRenameError('') }}><Pencil aria-hidden="true" className="size-5" /></IconButton>
                                   <IconButton label={`حذف ${name}`} className="size-11" onClick={() => removeFolder(name)}><Trash2 aria-hidden="true" className="size-5" /></IconButton>
                                 </>
@@ -1127,7 +1140,7 @@ export function EditorPage() {
                     <summary className="cursor-pointer font-semibold">کلیدهای میان‌بر</summary>
                     <ul className="m-0 mt-2 grid list-none gap-2 p-0 text-[var(--text-secondary)]">
                       <li><Kbd>Alt</Kbd> + <Kbd>N</Kbd> یا <Kbd>Ctrl</Kbd> + <Kbd>Shift</Kbd> + <Kbd>N</Kbd> — ساخت دسته</li>
-                      <li><Kbd>F2</Kbd> — تغییر نام دستهٔ انتخاب‌شده</li>
+                      <li><Kbd>F2</Kbd> یا کلیک روی نام دستهٔ جدید — تغییر نام؛ <Kbd>◀</Kbd> — ورود به دستهٔ جدید</li>
                       <li><Kbd>↑</Kbd> / <Kbd>↓</Kbd> — جابه‌جایی بین دسته‌ها؛ <Kbd>Enter</Kbd> — بازکردن دسته</li>
                       <li><Kbd>Backspace</Kbd> — رفتن به دستهٔ والد؛ <Kbd>Esc</Kbd> — لغو نام‌گذاری</li>
                     </ul>
