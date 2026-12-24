@@ -174,6 +174,7 @@ export function EditorPage() {
     if (renaming?.key) {
       renameInputRef.current?.focus()
       renameInputRef.current?.select()
+      renameInputRef.current?.closest('li')?.scrollIntoView({ block: 'nearest' })
     }
   }, [renaming?.key])
 
@@ -483,6 +484,9 @@ export function EditorPage() {
     .filter((key) => key.slice(0, key.lastIndexOf('/')) === currentKey)
     .map((key) => key.slice(key.lastIndexOf('/') + 1))
   const foldersHere = [...new Set([...existingHere, ...createdHere])].sort((first, second) => first.localeCompare(second))
+  // While a row is being renamed it floats to the top: the row never jumps around as the user types, and it is always where the keyboard is.
+  const renamingName = renaming ? renaming.key.slice(renaming.key.lastIndexOf('/') + 1) : null
+  const orderedFolders = renamingName && foldersHere.includes(renamingName) ? [renamingName, ...foldersHere.filter((name) => name !== renamingName)] : foldersHere
 
   function addFolder() {
     if (!collection || draft.editingExisting) return
@@ -1024,14 +1028,15 @@ export function EditorPage() {
                         این دسته هنوز زیرپوشه‌ای ندارد؛ می‌توانید همین‌جا بمانید یا یک دستهٔ جدید بسازید.
                       </li>
                     )}
-                    {foldersHere.map((name) => {
+                    {orderedFolders.map((name) => {
                       const key = `${currentKey}/${name}`
                       const isNew = createdHere.includes(name)
                       const editing = renaming?.key === key
                       const selected = selectedFolder === name
+                      const editingRow = renaming?.key === key
                       return (
-                        <li key={name} className={`flex min-w-0 flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border bg-[var(--surface)] p-2 ${selected ? 'border-[var(--brand)] ring-1 ring-[var(--brand)]' : 'border-[var(--border-light)]'}`}>
-                          <Folder aria-hidden="true" className="size-4 shrink-0 text-[var(--brand)]" />
+                        <li key={name} data-renaming={editingRow ? 'true' : undefined} className={`flex min-w-0 flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border p-2 ${editingRow ? 'border-[var(--brand)] bg-[var(--surface-alt)] ring-2 ring-[var(--brand)]' : selected ? 'border-[var(--brand)] bg-[var(--surface)] ring-1 ring-[var(--brand)]' : 'border-[var(--border-light)] bg-[var(--surface)]'}`}>
+                          <Folder aria-hidden="true" className="size-6 shrink-0 text-[var(--brand)]" />
                           {editing && renaming ? (
                             <form
                               className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
@@ -1040,6 +1045,7 @@ export function EditorPage() {
                                 commitRename()
                               }}
                             >
+                              <span className="w-full text-[11px] leading-5 text-[var(--text-secondary)]">نام دسته را بنویسید (حرف کوچک انگلیسی، عدد، <span dir="ltr">-</span> و <span dir="ltr">_</span>)؛ <Kbd>Enter</Kbd> همان نامی است که ذخیره می‌شود، <Kbd>Esc</Kbd> لغو می‌کند.</span>
                               <input
                                 ref={renameInputRef}
                                 autoFocus
@@ -1062,8 +1068,8 @@ export function EditorPage() {
                                 }}
                                 className={`${controlClassName} min-w-0 flex-1`}
                               />
-                              <IconButton type="submit" label="ذخیرهٔ نام دسته"><Check aria-hidden="true" className="size-4" /></IconButton>
-                              <IconButton label="لغو تغییر نام" onClick={cancelRename}><X aria-hidden="true" className="size-4" /></IconButton>
+                              <Button type="submit" variant="primary" size="sm" className="min-h-11 min-w-24 px-4" icon={<Check aria-hidden="true" className="size-5" />}>ذخیره</Button>
+                              <Button type="button" variant="ghost" size="sm" className="min-h-11 min-w-24 px-4" icon={<X aria-hidden="true" className="size-5" />} onClick={cancelRename}>لغو</Button>
                               {renameError && <span role="alert" className="w-full text-xs text-[var(--danger)]">{renameError}</span>}
                             </form>
                           ) : (
@@ -1087,12 +1093,12 @@ export function EditorPage() {
                               </Button>
                               {isNew ? (
                                 <>
-                                  <IconButton label={`تغییر نام ${name}`} onClick={() => { setSelectedFolder(name); setRenaming({ key, value: name }); setRenameError('') }}><Pencil aria-hidden="true" className="size-4" /></IconButton>
-                                  <IconButton label={`حذف ${name}`} onClick={() => removeFolder(name)}><Trash2 aria-hidden="true" className="size-4" /></IconButton>
+                                  <IconButton label={`تغییر نام ${name}`} className="size-11" onClick={() => { setSelectedFolder(name); setRenaming({ key, value: name }); setRenameError('') }}><Pencil aria-hidden="true" className="size-5" /></IconButton>
+                                  <IconButton label={`حذف ${name}`} className="size-11" onClick={() => removeFolder(name)}><Trash2 aria-hidden="true" className="size-5" /></IconButton>
                                 </>
                               ) : (
                                 <span title="این دسته از قبل در پروژه وجود دارد و قفل است" className="px-2 text-[var(--text-secondary)]">
-                                  <Lock aria-hidden="true" className="size-4" />
+                                  <Lock aria-hidden="true" className="size-5" />
                                 </span>
                               )}
                             </>
@@ -1107,7 +1113,7 @@ export function EditorPage() {
                       type="button"
                       data-new-folder-button
                       title="دستهٔ جدید (Alt+N یا Ctrl+Shift+N)"
-                      icon={<FolderPlus aria-hidden="true" className="size-4" />}
+                      icon={<FolderPlus aria-hidden="true" className="size-5" />}
                       disabled={draft.editingExisting}
                       onClick={addFolder}
                     >
