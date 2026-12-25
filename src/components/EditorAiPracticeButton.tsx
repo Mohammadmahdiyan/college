@@ -1,37 +1,28 @@
 import { useState } from 'react'
 import { RotateCcw, Sparkles, X } from 'lucide-react'
 import { toast } from 'react-toastify'
-import { copyToClipboard } from '../lib/clipboard'
 import {
-  prefillsPrompt,
   readSummaryAi,
   saveSummaryAi,
-  summaryAiAddress,
   summaryAis,
   type SummaryAi,
   type SummaryAiId,
 } from '../lib/summaryAi'
+import {
+  DEFAULT_AI_PRACTICE_PROMPT,
+  readAiPracticePrompt,
+  saveAiPracticePrompt,
+  runWithAi,
+} from '../lib/aiPractice'
 import { AiIcon } from './AiIcons'
 import { AiPicker } from './AiPicker'
-
-/** پیش‌فرض دکمه: همان متنی که کاربر بیشتر وقت‌ها می‌خواهد به هوش مصنوعی بگوید. */
-export const DEFAULT_AI_PRACTICE_PROMPT = 'این مبحث رو یاد نگرفتم؛ برم هوش مصنوعی بیشتر باهام تمرین کنه.'
-const LABEL_STORAGE_KEY = 'ai-practice-label'
-
-function readStoredLabel(): string {
-  try {
-    return localStorage.getItem(LABEL_STORAGE_KEY) ?? DEFAULT_AI_PRACTICE_PROMPT
-  } catch {
-    return DEFAULT_AI_PRACTICE_PROMPT
-  }
-}
 
 /**
  * دکمهٔ سبز «برم با هوش مصنوعی تمرین کنم» در ویرایشگر. متن روی دکمه همان پراپمت است و کاربر می‌تواند عوضش کند؛
  * انتخاب هوش مصنوعی مشترک با دکمهٔ «بده هوش مصنوعی برام خلاصش کنه» است (همان کلید localStorage).
  */
 export function EditorAiPracticeButton() {
-  const [label, setLabel] = useState(readStoredLabel)
+  const [label, setLabel] = useState(readAiPracticePrompt)
   const [choice, setChoice] = useState<SummaryAi | undefined>(() => readSummaryAi())
   const [picker, setPicker] = useState<'first' | 'change' | null>(null)
 
@@ -40,11 +31,7 @@ export function EditorAiPracticeButton() {
 
   function saveLabel(value: string) {
     setLabel(value)
-    try {
-      localStorage.setItem(LABEL_STORAGE_KEY, value)
-    } catch {
-      // Private mode: the custom text just is not remembered.
-    }
+    saveAiPracticePrompt(value)
   }
 
   function run(ai: SummaryAi) {
@@ -52,18 +39,7 @@ export function EditorAiPracticeButton() {
       toast.error('اول متن دکمه (و پراپمت) را بنویس.')
       return
     }
-    // Both happen inside the click, so the browser lets the new tab open: the copy is started, not awaited.
-    const copied = copyToClipboard({ html: '', text: promptText })
-    window.open(summaryAiAddress(ai, promptText), '_blank', 'noopener,noreferrer')
-    copied.then(
-      () =>
-        toast.success(
-          prefillsPrompt(ai, promptText)
-            ? `«${ai.name}» باز شد. اگر پراپمت در کادر نیامد، پیست کن (Ctrl+V).`
-            : `پراپمت کپی شد؛ در «${ai.name}» پیست کن (Ctrl+V) و بفرست.`,
-        ),
-      () => toast.error('کپی کردن پراپمت با شکست مواجه شد.'),
-    )
+    runWithAi(promptText, ai)
   }
 
   function choose(id: SummaryAiId) {

@@ -17,6 +17,7 @@ import {
   Quote,
   Redo2,
   Sigma,
+  Sparkles,
   Strikethrough,
   Table,
   Trash2,
@@ -451,6 +452,19 @@ export function Toolbar({
           </ToolButton>
           <ToolButton label="دستگاه مختصات" hint="نمودار تعاملی" onClick={onInsertCartesian}>
             <span className="font-mono text-[11px]" dir="ltr">x·y</span>
+          </ToolButton>
+        </ToolGroup>
+
+        <ToolGroup label="هوش مصنوعی">
+          <ToolButton
+            label="دکمهٔ تمرین با هوش مصنوعی"
+            hint="درج دکمه"
+            onClick={() => {
+              const element = EDITOR_ELEMENTS.find((item) => item.id === 'ai-practice')
+              if (element) onPickElement(element)
+            }}
+          >
+            <Sparkles aria-hidden="true" className="size-4 text-[var(--brand)]" />
           </ToolButton>
         </ToolGroup>
 

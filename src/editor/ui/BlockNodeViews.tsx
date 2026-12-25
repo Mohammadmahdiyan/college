@@ -19,6 +19,7 @@ import { sanitizeInlineHtml } from '../markdown/html.ts'
 const KIND_LABELS: Record<string, string> = {
   chat: 'گفتگوی پرسش و پاسخ',
   directive: 'بلوک ساختاری',
+  'ai-practice': 'دکمهٔ تمرین با هوش مصنوعی',
   longquote: 'نقل‌قول بلند',
   divider: 'جداکننده با متن',
   html: 'HTML',
