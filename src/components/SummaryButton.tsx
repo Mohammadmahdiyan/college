@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
 import { Sparkles, X } from 'lucide-react'
 import { toast } from 'react-toastify'
 import { copyToClipboard } from '../lib/clipboard'
@@ -15,6 +14,7 @@ import {
   type SummaryKind,
 } from '../lib/summaryAi'
 import { AiIcon } from './AiIcons'
+import { AiPicker } from './AiPicker'
 
 /**
  * «بده هوش مصنوعی برام خلاصش کنه». The first click asks which assistant the reader prefers and remembers it; after
@@ -80,80 +80,7 @@ export function SummaryButton({ url, kind }: { url: string; kind: SummaryKind })
           </button>
         )}
       </div>
-      {picker && <AiPicker current={choice?.id} onChoose={choose} onClose={() => setPicker(null)} />}
+      {picker && <AiPicker title="کدوم هوش مصنوعی رو ترجیح میدی برات خلاصه کنه؟" current={choice?.id} onChoose={choose} onClose={() => setPicker(null)} />}
     </>
-  )
-}
-
-function AiPicker({
-  current,
-  onChoose,
-  onClose,
-}: {
-  current: SummaryAiId | undefined
-  onChoose: (id: SummaryAiId) => void
-  onClose: () => void
-}) {
-  const dialog = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    dialog.current?.querySelector<HTMLElement>('button')?.focus()
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      previous?.focus()
-    }
-  }, [onClose])
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-4"
-      onClick={onClose}
-      role="presentation"
-    >
-      <div
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="summary-ai-title"
-        dir="rtl"
-        onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md rounded-[var(--radius-card)] border border-[var(--border-light)] bg-[var(--surface)] p-5 text-[var(--text)] shadow-[var(--shadow-card)]"
-      >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id="summary-ai-title" className="m-0 text-base font-bold leading-7">
-            کدوم هوش مصنوعی رو ترجیح میدی برات خلاصه کنه؟
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="بستن"
-            className="cursor-pointer rounded-[var(--radius-sm)] border-0 bg-transparent p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        </div>
-        <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3">
-          {summaryAis.map((ai) => (
-            <li key={ai.id}>
-              <button
-                type="button"
-                onClick={() => onChoose(ai.id)}
-                aria-current={ai.id === current ? 'true' : undefined}
-                className="flex w-full cursor-pointer flex-col items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-light)] bg-[var(--surface)] px-2 py-4 text-sm font-medium text-[var(--text)] hover:border-[var(--brand)] hover:bg-[var(--surface-alt)] aria-[current=true]:border-[var(--brand)]"
-              >
-                <AiIcon id={ai.id} className="size-8" />
-                {ai.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>,
-    document.body,
   )
 }
