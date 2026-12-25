@@ -29,6 +29,7 @@ import type { ArticleOption } from '../components/editor/ElementDialog'
 import { Badge, Button, Card, Field, IconButton, Kbd, Modal } from '../components/editor/ui'
 import { normalizeDoubleClickSelection } from '../components/editor/textSelection'
 import { checkboxClassName, controlClassName } from '../components/editor/ui.styles'
+import { EditorAiPracticeButton } from '../components/EditorAiPracticeButton'
 import { emojis as existingEmojis } from '../emojis/emojis'
 import { isEmoji, registerRuntimeEmoji, unregisterRuntimeEmoji } from '../lib/emojiRegistry'
 
@@ -1445,6 +1446,7 @@ export function EditorPage() {
             <p className="m-0 text-sm leading-6 text-[var(--text-secondary)]">
               برای ویرایش، روی هر بخش از پیش‌نمایش کلیک کنید؛ دکمه‌های بالای صفحه ابزارهای نوشتن را در دسترس می‌گذارند.
             </p>
+            <EditorAiPracticeButton />
             {draft.collection === 'books' && (
               <div className="grid gap-3 lg:grid-cols-[11rem_minmax(0,1fr)]">
                 <nav aria-label="فهرست صفحات کتاب" className="flex max-w-full gap-2 overflow-x-auto pb-1 lg:grid lg:content-start lg:max-h-[36rem] lg:overflow-y-auto lg:overflow-x-hidden">
