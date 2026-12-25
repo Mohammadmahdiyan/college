@@ -353,6 +353,20 @@ export const EDITOR_ELEMENTS: readonly EditorElement[] = [
     },
   },
   {
+    id: 'ai-practice',
+    group: 'block',
+    label: 'دکمهٔ تمرین با هوش مصنوعی',
+    hint: '::ai-practice{…}',
+    action: {
+      type: 'dialog',
+      fields: [
+        { name: 'label', label: 'متن دکمه', type: 'text', required: true, initial: 'این مبحث رو یاد نگرفتم؛ برم هوش مصنوعی بیشتر باهام تمرین کنه.' },
+        { name: 'prompt', label: 'پراپمت (متنی که به هوش مصنوعی فرستاده می‌شود)', type: 'textarea', required: true, initial: 'این مبحث رو یاد نگرفتم؛ برم هوش مصنوعی بیشتر باهام تمرین کنه.', hint: 'در یک خط ذخیره می‌شود؛ هرچه بیشتر توضیح بدهید، تمرین دقیق‌تر می‌شود.' },
+      ],
+      build: (v) => `\n::ai-practice${attributes({ label: v.label, prompt: v.prompt })}\n`,
+    },
+  },
+  {
     id: 'audio',
     group: 'media',
     label: 'صدا',

@@ -53,5 +53,7 @@ export function looksLikeMarkdown(text: string): boolean {
   if (/^\s*>\s+\S/m.test(text)) return true
   if (/^ {0,3}(?:`{3,}|~{3,})[\w-]*\s*$/m.test(text)) return true
   if (/!\[[^\]]*\]\([^)\s]+\)|\[[^\]]+\]\([^)\s]+\)/.test(text)) return true
+  // A line that IS a directive (`:::alert{…}`, `::ai-practice{…}`): the Markdown reader turns it into a special block.
+  if (/^ {0,3}:{2,}[A-Za-z][\w-]*(?:\{[^}]*\})?\s*$/m.test(text)) return true
   return false
 }

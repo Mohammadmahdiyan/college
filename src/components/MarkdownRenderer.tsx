@@ -49,6 +49,7 @@ import { AccordionItem as MdxAccordionItem, Accordion as MdxAccordion, Modal } f
 import { AudioDirective, Gallery, MarkdownImage, MarkdownVideo, VideoDirective } from './mdx/MediaBlocks'
 import { RawIframe, SafeEmbed } from './mdx/SafeEmbed'
 import { Source } from './mdx/Source'
+import { AiPracticeDirective } from './mdx/AiPracticeDirective'
 import { Emoji, Mini } from './mdx/InlineExtras'
 import { MathBlock } from './mdx/MathBlock'
 import { HonorificMark } from './math/HonorificMark'
@@ -577,6 +578,7 @@ const directiveComponents = {
   'mdx-instagram': withMdxErrorBoundary('instagram', SafeEmbed),
   'mdx-aparat': withMdxErrorBoundary('aparat', SafeEmbed),
   'mdx-source': withMdxErrorBoundary('source', Source),
+  'mdx-ai-practice': withMdxErrorBoundary('ai-practice', AiPracticeDirective),
   'mdx-unknown': withMdxErrorBoundary('unknown', UnknownDirective),
 } as unknown as MarkdownComponents
 
