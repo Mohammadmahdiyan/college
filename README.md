@@ -4,7 +4,7 @@
 
 هر موضوع یک **چکیده** دارد؛ برای دیدن توضیح کامل روی چکیده کلیک کنید (▸). عنوان‌ها همیشه دیده می‌شوند، پس از فهرست عنوان‌های گیت‌هاب هم می‌توانید مستقیم به موضوع بپرید.
 
-[Preview](https://mohammadmahdiyan.github.io/college/)
+[Preview 🏫](https://mohammadmahdiyan.github.io/college/)
 
 ---
 
