@@ -1167,5 +1167,3 @@ Invalid input adds nothing and shows a readable Persian error (`role="alert"`). 
 - Asymptote detection (`1/x`) is a numeric heuristic; finite jump discontinuities without a pole are not detected.
 
 </details>
-#   c o l l e g e  
- 

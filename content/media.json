@@ -1,0 +1,74 @@
+{
+  "sem1": {
+    "name": "ترم اول",
+    "route": "/media/sem1"
+  },
+  "sem1/basicMath": {
+    "name": "ریاضیات پایه (پیش‌نیاز دانشگاهی)",
+    "route": "/media/sem1/basicMath"
+  },
+  "sem1/basicMath/Intro": {
+    "date": "2026-12-21",
+    "updated": "2026-12-28",
+    "completed": true,
+    "published": true,
+    "name": "مقدمه‌ای بر ریاضیات",
+    "route": "/media/sem1/basicMath/Intro"
+  },
+  "sem1/basicMath/ses1": {
+    "date": "2026-12-10",
+    "updated": "2026-12-10",
+    "completed": true,
+    "published": true,
+    "name": "Ses1",
+    "route": "/media/sem1/basicMath/ses1"
+  },
+  "sem1/basicPhysics": {
+    "name": "فیزیک ۱",
+    "route": "/media/sem1/basicPhysics"
+  },
+  "sem1/basicPhysics/ses1": {
+    "date": "2026-12-10",
+    "updated": "2026-12-10",
+    "completed": true,
+    "published": true,
+    "name": "Ses1",
+    "route": "/media/sem1/basicPhysics/ses1"
+  },
+  "sem1/calculus1": {
+    "name": "ریاضی عمومی ۱",
+    "route": "/media/sem1/calculus1"
+  },
+  "sem1/calculus1/ses1": {
+    "date": "2026-12-10",
+    "updated": "2026-12-10",
+    "completed": true,
+    "published": true,
+    "name": "Ses1",
+    "route": "/media/sem1/calculus1/ses1"
+  },
+  "sem1/english": {
+    "name": "زبان انگلیسی پیش‌دانشگاهی (ترکیبی)",
+    "route": "/media/sem1/english"
+  },
+  "sem1/english/ses1": {
+    "date": "2026-12-10",
+    "updated": "2026-12-10",
+    "completed": true,
+    "published": true,
+    "name": "Ses1",
+    "route": "/media/sem1/english/ses1"
+  },
+  "sem1/statistics": {
+    "name": "آمار و احتمال (پیش‌نیاز دانشگاهی)",
+    "route": "/media/sem1/statistics"
+  },
+  "sem1/statistics/ses1": {
+    "date": "2026-12-10",
+    "updated": "2026-12-10",
+    "completed": true,
+    "published": true,
+    "name": "Ses1",
+    "route": "/media/sem1/statistics/ses1"
+  }
+}
