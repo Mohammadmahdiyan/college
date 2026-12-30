@@ -74,6 +74,88 @@
   animation: loader-pulse 1.4s ease-in-out infinite;
 }
 
+/* Premium full-viewport loader (LoadingScreen → loading/PremiumLoader).
+   The canvases paint the scenes; these rules are the instant first frame
+   (no flash of unstyled content) plus the logo/message presentation. */
+@keyframes premium-loader-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.premium-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow: hidden;
+  animation: premium-loader-in 320ms ease-out both;
+}
+.premium-loader--dark {
+  background:
+    radial-gradient(120% 90% at 84% 8%, rgb(191 219 254 / 0.14), transparent 55%),
+    linear-gradient(to bottom, #0a1120, #111a2d 45%, #1a2639 78%, #24334c);
+  color: #f4f8ff;
+}
+.premium-loader--light {
+  background:
+    radial-gradient(90% 70% at 14% 10%, rgb(255 209 120 / 0.32), transparent 55%),
+    linear-gradient(to bottom, #fff7e6, #fdfbef 50%, #e7f3e9);
+  color: #2e4a22;
+}
+.premium-logo {
+  font-family: var(--app-font-family);
+  font-size: clamp(2rem, 7vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.premium-loader--dark .premium-logo {
+  color: #f4f8ff;
+  text-shadow:
+    0 2px 18px rgb(147 197 253 / 0.38),
+    0 1px 2px rgb(2 6 23 / 0.6);
+}
+.premium-loader--light .premium-logo {
+  color: #2e4a22;
+  text-shadow:
+    0 2px 20px rgb(255 214 120 / 0.55),
+    0 1px 1px rgb(255 255 255 / 0.7);
+}
+.premium-message {
+  font-family: var(--app-font-family);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.premium-loader--dark .premium-message {
+  color: rgb(203 225 250 / 0.85);
+}
+.premium-loader--light .premium-message {
+  color: #6b6a3f;
+}
+.premium-hint {
+  position: absolute;
+  inset-inline: 1rem;
+  bottom: 1.1rem;
+  margin: 0;
+  text-align: center;
+  font-family: var(--app-font-family);
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+.premium-loader--dark .premium-hint {
+  color: rgb(203 225 250 / 0.5);
+}
+.premium-loader--light .premium-hint {
+  color: rgb(101 96 58 / 0.62);
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-loader {
+    animation: none;
+  }
+}
+
 /* Embed facade hover animation */
 .embed-facade-play {
   transition: transform 160ms ease;
