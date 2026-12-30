@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/college/',
+  // Dev-server only: allow proxied preview hosts (Arena/Codespaces-style URLs).
+  server: { allowedHosts: true },
   plugins: [tailwindcss(), react()],
   resolve: {
     alias: {
