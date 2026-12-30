@@ -61,6 +61,10 @@ describe('basicMath/Intro article (topic 6)', () => {
     await renderArticle()
     await vi.waitFor(() => expect(mcqQuestions().length).toBeGreaterThan(0), { timeout: 5000 })
     expect(container.textContent).toContain('مفهوم مجهول و متغیر')
+    expect(container.textContent).toContain('محور اعداد')
+    // Topic 6 is untouched: its sections and its own mcquiz are still there.
+    expect(container.textContent).toContain('آزمون مفهوم مجهول و متغیر')
+    expect(container.textContent).toContain('تفاوت مجهول و متغیر')
     expect(container.textContent).not.toContain(':::')
     expect(container.textContent).not.toContain('عددهای گنگ و حقیقی')
     expect(container.textContent).not.toContain('اعداد صحیح و اعداد طبیعی')
@@ -81,9 +85,9 @@ describe('basicMath/Intro article (topic 6)', () => {
     expect(container.querySelectorAll('input').length).toBeGreaterThanOrEqual(5)
   })
 
-  it('renders a 12-question MCQ, every question valid with exactly 4 options, and answering really works', async () => {
+  it('renders topic 6’s 12-question MCQ, every question valid with exactly 4 options, and answering really works', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 5000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(26), { timeout: 5000 })
     for (const question of mcqQuestions()) {
       expect(question.dataset.status).toBe('unanswered')
       expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
@@ -110,12 +114,51 @@ describe('basicMath/Intro article (topic 6)', () => {
     expect(container.textContent).toContain('۱ پاسخ نادرست')
   })
 
+  it('renders topic 7 (محور اعداد) with its 7 figures, distance formula and a working 14-question quiz', async () => {
+    await renderArticle()
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(26), { timeout: 5000 })
+
+    // Exactly the seven required ::numberline figures.
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(7)
+    // The distance formula reaches MathJax.
+    expect(container.querySelector('[data-latex="d(a,b)=|a-b|"]')).not.toBeNull()
+
+    // Topic-7 questions are the last 14 and every one is valid (4 options, answerable).
+    const topic7 = mcqQuestions().slice(12)
+    expect(topic7).toHaveLength(14)
+    for (const question of topic7) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۴ سؤال')
+
+    // The distance question (local index 9): wrong pick «۱ واحد» → wrong feedback with the review topic.
+    const distance = topic7[9]
+    click(optionsOf(distance)[0])
+    expect(distance.dataset.status).toBe('wrong')
+    expect(optionsOf(distance)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(distance)[1].dataset.state).toBe('correct')
+    expect(distance.textContent).toContain('فاصلهٔ دو عدد روی محور')
+
+    // The √2 question (local index 12): correct pick «بین ۱ و ۲» → correct feedback.
+    const irrational = topic7[12]
+    click(optionsOf(irrational)[1])
+    expect(irrational.dataset.status).toBe('correct')
+    expect(irrational.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+  })
+
   it('renders the two AI section buttons provided by the {ai} accordion', async () => {
     await renderArticle()
     await vi.waitFor(() => expect(container.textContent).toContain('هنوز متوجه نشدم؛ ادامه آموزش با هوش مصنوعی'), {
       timeout: 5000,
     })
     expect(container.textContent).toContain('خلاصه این مبحث')
+    // Both accordions carry the pair: two of each label in the article now.
+    const buttons = Array.from(container.querySelectorAll('button'))
+    const countLabel = (label: string) => buttons.filter((b) => b.textContent?.includes(label)).length
+    expect(countLabel('هنوز متوجه نشدم؛ ادامه آموزش با هوش مصنوعی')).toBe(2)
+    expect(countLabel('خلاصه این مبحث')).toBe(2)
   })
 })
 

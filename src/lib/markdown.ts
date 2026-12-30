@@ -83,7 +83,7 @@ const directiveNames = new Set([
   'mcquiz', 'mcq', 'option', 'explain',
   'card', 'collapse', 'modal', 'gallery', 'iconbutton', 'list', 'pagination', 'popover',
   'rating', 'select', 'skeleton', 'spinner', 'switch', 'tooltip', 'lead', 'video',
-  'audio', 'suggested', 'course', 'embed', 'youtube', 'instagram', 'aparat', 'source', 'ai-practice',
+  'audio', 'suggested', 'course', 'embed', 'youtube', 'instagram', 'aparat', 'source', 'ai-practice', 'numberline',
 ])
 
 function isDirectiveNode(node: Node): node is DirectiveNode {

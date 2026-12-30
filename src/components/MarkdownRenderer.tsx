@@ -51,6 +51,7 @@ import {
 import { AccordionItem as MdxAccordionItem, Accordion as MdxAccordion, Modal } from './mdx/InteractiveBlocks'
 import { Quiz, QuizQuestion } from './mdx/QuizBlocks'
 import { McqExplain, McqOption, McqQuestion, Mcquiz } from './mdx/McqBlocks'
+import { NumberLineFigure } from './mdx/NumberLine'
 import { AudioDirective, Gallery, MarkdownImage, MarkdownVideo, VideoDirective } from './mdx/MediaBlocks'
 import { RawIframe, SafeEmbed } from './mdx/SafeEmbed'
 import { Source } from './mdx/Source'
@@ -582,6 +583,7 @@ const directiveComponents = {
   'mdx-mcq': withMdxErrorBoundary('mcq', McqQuestion),
   'mdx-option': withMdxErrorBoundary('option', McqOption),
   'mdx-explain': withMdxErrorBoundary('explain', McqExplain),
+  'mdx-numberline': withMdxErrorBoundary('numberline', NumberLineFigure),
   'mdx-alert': withMdxErrorBoundary('alert', Alert),
   'mdx-avatar': withMdxErrorBoundary('avatar', Avatar),
   'mdx-badge': withMdxErrorBoundary('badge', Badge),
