@@ -9,7 +9,7 @@ import { buildContinuePrompt, buildSummarizePrompt } from '../src/lib/aiSection'
 
 /**
  * Guards the basicMath/Intro article (topics 6 «مفهوم مجهول و متغیر»,
- * 7 «محور اعداد», 8 «مقایسه و مرتب‌سازی اعداد», 9 «اعداد طبیعی», 10 «اعداد صحیح», 12 «ضرب و تقسیم», 13 «ترتیب انجام عملیات», 14 «پرانتز و عبارت‌های عددی», 15 «بخش‌پذیری», 16 «مضرب و مقسوم‌علیه», 17 «اعداد اول و مرکب», 18 «ب.م.م و ک.م.م», 19 «مفهوم کسر» and 20 «صورت و مخرج کسر» and 21 «کسرهای مساوی»): lessons, solved examples,
+ * 7 «محور اعداد», 8 «مقایسه و مرتب‌سازی اعداد», 9 «اعداد طبیعی», 10 «اعداد صحیح», 12 «ضرب و تقسیم», 13 «ترتیب انجام عملیات», 14 «پرانتز و عبارت‌های عددی», 15 «بخش‌پذیری», 16 «مضرب و مقسوم‌علیه», 17 «اعداد اول و مرکب», 18 «ب.م.م و ک.م.م», 19 «مفهوم کسر» and 20 «صورت و مخرج کسر» and 21 «کسرهای مساوی» and 22 «ساده‌کردن کسر»): lessons, solved examples,
  * exercises, the typed fill-in quiz, the MCQ sets (each question exactly
  * 4 options, each valid), and the two automatic AI section buttons from
  * `:::accordion{ai}`.
@@ -60,7 +60,7 @@ function click(element: HTMLElement): void {
 }
 
 describe('basicMath/Intro article (topic 6)', () => {
-  it('contains the topics 6–21 structure with no leaked fences', async () => {
+  it('contains the topics 6–22 structure with no leaked fences', async () => {
     await renderArticle()
     await vi.waitFor(() => expect(mcqQuestions().length).toBeGreaterThan(0), { timeout: 60000 })
     expect(container.textContent).toContain('مفهوم مجهول و متغیر')
@@ -78,6 +78,7 @@ describe('basicMath/Intro article (topic 6)', () => {
     expect(container.textContent).toContain('۱۹. مفهوم کسر')
     expect(container.textContent).toContain('۲۰. صورت و مخرج کسر')
     expect(container.textContent).toContain('۲۱. کسرهای مساوی')
+    expect(container.textContent).toContain('۲۲. ساده‌کردن کسر')
     // Topic 6 is untouched: its sections and its own mcquiz are still there.
     expect(container.textContent).toContain('آزمون مفهوم مجهول و متغیر')
     expect(container.textContent).toContain('تفاوت مجهول و متغیر')
@@ -94,13 +95,13 @@ describe('basicMath/Intro article (topic 6)', () => {
       el.getAttribute('data-latex'),
     )
     expect(latexValues).toContain('\\dfrac{x}{2}')
-    // :::quiz renders one input per question: 5 (topic 6) + 5 (topic 7) + 6 (topic 8) + 6 (topic 9) + 6 (topic 10) + 6 (topic 12) + 6 (topic 13) + 6 (topic 14) + 6 (topic 15) + 6 (topic 16) + 6 (topic 17) + 6 (topic 18) + 6 (topic 19) + 6 (topic 20) + 6 (topic 21).
-    expect(container.querySelectorAll('input').length).toBeGreaterThanOrEqual(88)
+    // :::quiz renders one input per question: 5 (topic 6) + 5 (topic 7) + 6 (topic 8) + 6 (topic 9) + 6 (topic 10) + 6 (topic 12) + 6 (topic 13) + 6 (topic 14) + 6 (topic 15) + 6 (topic 16) + 6 (topic 17) + 6 (topic 18) + 6 (topic 19) + 6 (topic 20) + 6 (topic 21) + 6 (topic 22).
+    expect(container.querySelectorAll('input').length).toBeGreaterThanOrEqual(94)
   })
 
   it('renders topic 6’s 12-question MCQ, every question valid with exactly 4 options, and answering really works', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
     for (const question of mcqQuestions()) {
       expect(question.dataset.status).toBe('unanswered')
       expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
@@ -129,10 +130,10 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 7 (محور اعداد) with its 7 figures, distance formula and a working 14-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
-    // Seven ::numberline figures in topic 7 (then 7 in topic 8, 8 in topic 9, 8 in topic 10, 6 in topic 12, 6 in topic 13, 6 in topic 14, 7 in topic 15, 7 in topic 16, 7 in topic 17, 7 in topic 18, 8 in topic 19, 8 in topic 20, 10 in topic 21).
-    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(102)
+    // Seven ::numberline figures in topic 7 (then 7 in topic 8, 8 in topic 9, 8 in topic 10, 6 in topic 12, 6 in topic 13, 6 in topic 14, 7 in topic 15, 7 in topic 16, 7 in topic 17, 7 in topic 18, 8 in topic 19, 8 in topic 20, 10 in topic 21, 10 in topic 22).
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(112)
     // The distance formula reaches MathJax.
     expect(container.querySelector('[data-latex="d(a,b)=|a-b|"]')).not.toBeNull()
 
@@ -163,7 +164,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 8 (مقایسه و مرتب‌سازی اعداد) with a working 15-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The fraction-comparison display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -198,7 +199,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 9 (اعداد طبیعی) with a working 17-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The division-with-remainder display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -233,7 +234,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 10 (اعداد صحیح) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The subtraction-as-adding-the-opposite display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -268,7 +269,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 12 (ضرب و تقسیم) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The fraction-multiplication display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -303,7 +304,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 13 (ترتیب انجام عملیات) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The parenthesised-vs-not display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -338,7 +339,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 14 (پرانتز و عبارت‌های عددی) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The radical-grouping display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -373,7 +374,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 15 (بخش‌پذیری) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The divisibility-notation display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -409,7 +410,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 16 (مضرب و مقسوم‌علیه) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The gcd×lcm relation display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -444,7 +445,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 17 (اعداد اول و مرکب) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The divisor-count display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -479,7 +480,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 18 (ب.م.م و ک.م.م) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The gcd×lcm=a×b relation display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -514,7 +515,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 19 (مفهوم کسر) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The fraction-definition display formula reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -549,7 +550,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 20 (صورت و مخرج کسر) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The fraction-structure display formula (with b≠0) reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -584,7 +585,7 @@ describe('basicMath/Intro article (topic 6)', () => {
 
   it('renders topic 21 (کسرهای مساوی) with a working 16-question quiz', async () => {
     await renderArticle()
-    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(234), { timeout: 60000 })
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
 
     // The multiplication-rule display formula (with b≠0, k≠0) reached MathJax.
     const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
@@ -592,8 +593,8 @@ describe('basicMath/Intro article (topic 6)', () => {
     )
     expect(latexValues.some((value) => value?.includes('qquad'))).toBe(true)
 
-    // Topic-21 questions are the last 16 and every one is valid (4 options, answerable).
-    const topic21 = mcqQuestions().slice(218)
+    // Topic-21 questions are questions 219–234 and every one is valid (4 options, answerable).
+    const topic21 = mcqQuestions().slice(218, 234)
     expect(topic21).toHaveLength(16)
     for (const question of topic21) {
       expect(question.dataset.status).toBe('unanswered')
@@ -617,17 +618,52 @@ describe('basicMath/Intro article (topic 6)', () => {
     expect(pizza.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
   })
 
+  it('renders topic 22 (ساده‌کردن کسر) with a working 16-question quiz', async () => {
+    await renderArticle()
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(250), { timeout: 60000 })
+
+    // The gcd display formula (with b≠0) reached MathJax.
+    const latexValues = Array.from(container.querySelectorAll('[data-latex]')).map((el) =>
+      el.getAttribute('data-latex'),
+    )
+    expect(latexValues.some((value) => value?.includes('gcd'))).toBe(true)
+
+    // Topic-22 questions are the last 16 and every one is valid (4 options, answerable).
+    const topic22 = mcqQuestions().slice(234)
+    expect(topic22).toHaveLength(16)
+    for (const question of topic22) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۶ سؤال')
+
+    // Definition question (local index 0): wrong pick (option 1, shrinking the value) → wrong feedback with the review topic.
+    const definition = topic22[0]
+    click(optionsOf(definition)[0])
+    expect(definition.dataset.status).toBe('wrong')
+    expect(optionsOf(definition)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(definition)[1].dataset.state).toBe('correct')
+    expect(definition.textContent).toContain('مقدار')
+
+    // Applied bottle question (local index 14): correct pick «‎$\frac13$‎ بطری» → correct feedback.
+    const bottle = topic22[14]
+    click(optionsOf(bottle)[0])
+    expect(bottle.dataset.status).toBe('correct')
+    expect(bottle.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+  })
+
   it('renders the two AI section buttons provided by the {ai} accordion', async () => {
     await renderArticle()
     await vi.waitFor(() => expect(container.textContent).toContain('هنوز متوجه نشدم؛ ادامه آموزش با هوش مصنوعی'), {
       timeout: 60000,
     })
     expect(container.textContent).toContain('خلاصه این مبحث')
-    // Every accordion carries the pair: fifteen of each label in the article now (topics 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21).
+    // Every accordion carries the pair: sixteen of each label in the article now (topics 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22).
     const buttons = Array.from(container.querySelectorAll('button'))
     const countLabel = (label: string) => buttons.filter((b) => b.textContent?.includes(label)).length
-    expect(countLabel('هنوز متوجه نشدم؛ ادامه آموزش با هوش مصنوعی')).toBe(15)
-    expect(countLabel('خلاصه این مبحث')).toBe(15)
+    expect(countLabel('هنوز متوجه نشدم؛ ادامه آموزش با هوش مصنوعی')).toBe(16)
+    expect(countLabel('خلاصه این مبحث')).toBe(16)
   })
 })
 
