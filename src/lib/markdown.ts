@@ -80,6 +80,7 @@ interface MediaImageNode extends Node {
 
 const directiveNames = new Set([
   'accordion', 'item', 'alert', 'avatar', 'badge', 'breadcrumbs', 'button', 'buttons', 'quiz', 'question',
+  'mcquiz', 'mcq', 'option', 'explain',
   'card', 'collapse', 'modal', 'gallery', 'iconbutton', 'list', 'pagination', 'popover',
   'rating', 'select', 'skeleton', 'spinner', 'switch', 'tooltip', 'lead', 'video',
   'audio', 'suggested', 'course', 'embed', 'youtube', 'instagram', 'aparat', 'source', 'ai-practice',

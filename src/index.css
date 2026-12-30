@@ -74,6 +74,26 @@
   animation: loader-pulse 1.4s ease-in-out infinite;
 }
 
+/* Multiple-choice quiz feedback (McqBlocks.tsx): a short, gentle entrance. */
+@keyframes mcq-feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.mcq-feedback-in {
+  animation: mcq-feedback-in 180ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcq-feedback-in {
+    animation: none;
+  }
+}
+
 /* Premium full-viewport loader (LoadingScreen → loading/PremiumLoader).
    The canvases paint the scenes; these rules are the instant first frame
    (no flash of unstyled content) plus the logo/message presentation. */

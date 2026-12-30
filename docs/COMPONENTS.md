@@ -34,6 +34,41 @@ Add `{single}` (`::::accordion{single}`) when only one item should be open at a 
 
 Use `{faq}` or set the accordion title to `سوالات متداول` to emit FAQPage JSON-LD.
 
+## Multiple-choice quiz
+
+Interactive four-option questions with immediate per-question feedback. Group several questions in one `::::mcquiz` block (optional `{title="..."}`) for a shared score footer and a restart button; a lone `:::mcq` also works on its own. Each question is independent — answering one never affects the others, and once answered a question is locked (restart via the group footer resets everything).
+
+```md
+::::mcquiz{title="آزمون کوتاه پایان درس"}
+:::mcq{topic="حل معادله درجه اول"}
+اگر $2x+4=10$ باشد، مقدار $x$ کدام است؟
+:::option
+عدد ۲
+:::
+:::option{correct}
+عدد ۳
+:::
+:::option
+عدد ۴
+:::
+:::option
+عدد ۵
+:::
+:::explain
+ابتدا ۴ را از دو طرف کم می‌کنیم؛ سپس دو طرف را بر ۲ تقسیم می‌کنیم.
+:::
+:::
+::::
+```
+
+Authoring notes:
+
+- Put the question as the first block inside `:::mcq`; every `:::option` becomes one option card. Formulas (`$...$`) work in the question, options and explanation.
+- **Validation (enforced at render time):** every `:::mcq` must have **exactly 4 options** and **exactly one correct answer**. Mark it with `{correct}` on its `:::option` **or** with `answer="2"` on `:::mcq` — a single digit 1–4 (Persian/Arabic digits such as `۲` are accepted). If both are written they must agree. Any violation — a different option count, no correct answer, more than one `{correct}`, an invalid `answer` (`0`, `5`, `2.5`, text…), or a marker/`answer` conflict — renders an explicit Persian content-error panel listing each problem, the question is **not answerable**, and inside `:::mcquiz` it is excluded from the score summary. See `validateMcqQuestion` in `src/lib/mcq.ts`.
+- `topic="..."` on `:::mcq` names the topic to revisit; on a wrong answer the reader is pointed back to it. `:::explain` holds the full explanation (supports Markdown/MathJax); a plain `explanation="..."` attribute on `:::mcq` works as a shortcut for short texts.
+- On a correct answer the option turns green with a check and a congratulatory message shows; on a wrong answer the chosen option turns red, the correct one green, and the explanation plus review topic are shown. When every question in a group is answered, the footer reports the correct/wrong counts.
+- This is separate from the typed-answer quiz (`:::quiz` / `:::question` in `src/components/mdx/QuizBlocks.tsx`); both can appear in the same accordion or article. A worked sample lives in `scripts/templates/example-article/index.md`.
+
 ## Copy button and authored SVG icons on an item (opt-in)
 
 Two per-item capabilities, inactive unless written explicitly. Everything is written inside the item, in plain Markdown:
