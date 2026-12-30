@@ -69,6 +69,22 @@ Authoring notes:
 - On a correct answer the option turns green with a check and a congratulatory message shows; on a wrong answer the chosen option turns red, the correct one green, and the explanation plus review topic are shown. When every question in a group is answered, the footer reports the correct/wrong counts.
 - This is separate from the typed-answer quiz (`:::quiz` / `:::question` in `src/components/mdx/QuizBlocks.tsx`); both can appear in the same accordion or article. A worked sample lives in `scripts/templates/example-article/index.md`.
 
+## Number-line figures
+
+`::numberline{...}` draws a precise, responsive number-line SVG (equal unit spacing computed in `src/components/mdx/NumberLine.tsx`, colors from the theme tokens). All numbers are written in Latin digits. Optional attributes:
+
+- `min` / `max` — axis range (default −5…5). Integer ticks are labelled with Persian digits; zero is emphasized. Both ends carry arrowheads (the axis continues).
+- `marks="0.5:۰٫۵,-2"` — dots on the axis; the label after `:` is optional (defaults to the Persian numeral). `highlight="-2"` draws listed marks larger and green; `approx="1.41"` adds a dashed guide for approximate positions (e.g. √2).
+- `sub="2"` or `sub="4"` — unlabelled minor ticks per unit (for fractions/decimals between integers).
+- `span="-3..4"` with `spanLabel="۷ واحد"` — a distance bracket above the axis; `move="-2>3"` with `moveLabel` — a movement arrow.
+- `positiveLabel` / `negativeLabel` — end captions; `caption` — the figure caption under the axis.
+
+```md
+::numberline{min="-5" max="5" marks="0:مبدأ" span="0..1" spanLabel="یک واحد" caption="اجزای محور اعداد"}
+```
+
+A range that is empty or absurd renders nothing. Worked examples live in `content/sem1/basicMath/Intro/index.md` (topic 7).
+
 ## Copy button and authored SVG icons on an item (opt-in)
 
 Two per-item capabilities, inactive unless written explicitly. Everything is written inside the item, in plain Markdown:
