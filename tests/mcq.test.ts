@@ -1,41 +1,213 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MCQ_OPTION_COUNT,
+  describeMcqIssue,
   mcqOutcome,
+  parseMcqAnswer,
   parseMcqAnswerIndex,
   persianOptionNumber,
   resolveCorrectOptionIndex,
   summarizeMcq,
+  validateMcqQuestion,
   type MultipleChoiceQuestion,
 } from '../src/lib/mcq.ts'
 
-describe('parseMcqAnswerIndex (1-based answer attribute)', () => {
-  it('converts گزینه‌ی ۱..۴ to 0-based indexes', () => {
-    expect(parseMcqAnswerIndex('1', 4)).toBe(0)
-    expect(parseMcqAnswerIndex('2', 4)).toBe(1)
-    expect(parseMcqAnswerIndex(' 4 ', 4)).toBe(3)
-    expect(parseMcqAnswerIndex(3, 4)).toBe(2)
+describe('parseMcqAnswer (strict 1-based answer attribute)', () => {
+  it('accepts a single digit 1–4, ignoring surrounding whitespace', () => {
+    expect(parseMcqAnswer('1')).toEqual({ status: 'valid', index: 0 })
+    expect(parseMcqAnswer('2')).toEqual({ status: 'valid', index: 1 })
+    expect(parseMcqAnswer(' 4 ')).toEqual({ status: 'valid', index: 3 })
+    expect(parseMcqAnswer(3)).toEqual({ status: 'valid', index: 2 })
   })
 
-  it('rejects missing, non-numeric and out-of-range values', () => {
-    expect(parseMcqAnswerIndex(undefined, 4)).toBe(-1)
-    expect(parseMcqAnswerIndex('x', 4)).toBe(-1)
-    expect(parseMcqAnswerIndex('0', 4)).toBe(-1)
-    expect(parseMcqAnswerIndex('5', 4)).toBe(-1)
-    expect(parseMcqAnswerIndex('2.5', 4)).toBe(1) // parseInt-style tolerance for authored typos like "2"
+  it('accepts Persian and Arabic-Indic digits', () => {
+    expect(parseMcqAnswer('۲')).toEqual({ status: 'valid', index: 1 })
+    expect(parseMcqAnswer('٤')).toEqual({ status: 'valid', index: 3 })
+  })
+
+  it('treats missing or blank values as absent, not invalid', () => {
+    expect(parseMcqAnswer(undefined)).toEqual({ status: 'absent' })
+    expect(parseMcqAnswer(null)).toEqual({ status: 'absent' })
+    expect(parseMcqAnswer('')).toEqual({ status: 'absent' })
+    expect(parseMcqAnswer('  ')).toEqual({ status: 'absent' })
+  })
+
+  it('rejects anything that is not exactly one digit 1–4', () => {
+    for (const bad of ['0', '5', '2.5', '12', '-1', 'x', 'a2', '۲.۵']) {
+      expect(parseMcqAnswer(bad)).toEqual({ status: 'invalid', value: bad })
+    }
+    expect(parseMcqAnswer(0)).toEqual({ status: 'invalid', value: '0' })
+    expect(parseMcqAnswer(5)).toEqual({ status: 'invalid', value: '5' })
+    expect(parseMcqAnswer(2.5)).toEqual({ status: 'invalid', value: '2.5' })
+  })
+})
+
+describe('parseMcqAnswerIndex', () => {
+  it('returns the 0-based index for valid values and -1 otherwise', () => {
+    expect(parseMcqAnswerIndex('1')).toBe(0)
+    expect(parseMcqAnswerIndex('۴')).toBe(3)
+    expect(parseMcqAnswerIndex('5')).toBe(-1)
+    expect(parseMcqAnswerIndex('2.5')).toBe(-1)
+    expect(parseMcqAnswerIndex(undefined)).toBe(-1)
+  })
+})
+
+describe('validateMcqQuestion', () => {
+  it('requires exactly 4 options', () => {
+    expect(MCQ_OPTION_COUNT).toBe(4)
+  })
+
+  it('accepts exactly 4 options with one {correct} marker', () => {
+    expect(validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [1], answer: undefined })).toEqual({
+      valid: true,
+      correctIndex: 1,
+      issues: [],
+    })
+  })
+
+  it('accepts exactly 4 options with a valid answer and no marker', () => {
+    expect(validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [], answer: '3' })).toEqual({
+      valid: true,
+      correctIndex: 2,
+      issues: [],
+    })
+  })
+
+  it('accepts a marker and an answer that agree', () => {
+    expect(validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [1], answer: '۲' })).toEqual({
+      valid: true,
+      correctIndex: 1,
+      issues: [],
+    })
+  })
+
+  it('rejects fewer than 4 options', () => {
+    const result = validateMcqQuestion({ optionCount: 3, markedCorrectIndexes: [1], answer: undefined })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'option-count', actual: 3 })
+  })
+
+  it('rejects more than 4 options', () => {
+    const result = validateMcqQuestion({ optionCount: 5, markedCorrectIndexes: [0], answer: undefined })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'option-count', actual: 5 })
+  })
+
+  it('rejects zero options', () => {
+    const result = validateMcqQuestion({ optionCount: 0, markedCorrectIndexes: [], answer: '1' })
+    expect(result.valid).toBe(false)
+    expect(result.issues).toContainEqual({ code: 'option-count', actual: 0 })
+  })
+
+  it('rejects a question with no correct answer at all', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [], answer: undefined })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'no-correct-answer' })
+  })
+
+  it('rejects more than one {correct} marker and names their indexes', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [2, 0], answer: undefined })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'multiple-correct-answers', indexes: [0, 2] })
+  })
+
+  it('rejects multiple markers even when answer is valid', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [0, 2], answer: '1' })
+    expect(result.valid).toBe(false)
+    expect(result.issues).toContainEqual({ code: 'multiple-correct-answers', indexes: [0, 2] })
+  })
+
+  it('rejects an out-of-range answer', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [], answer: '5' })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'invalid-answer', value: '5' })
+  })
+
+  it('rejects a non-numeric answer even when a marker exists', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [1], answer: 'x' })
+    expect(result.valid).toBe(false)
+    expect(result.issues).toContainEqual({ code: 'invalid-answer', value: 'x' })
+  })
+
+  it('reports a conflict between the marker and answer', () => {
+    const result = validateMcqQuestion({ optionCount: 4, markedCorrectIndexes: [0], answer: '3' })
+    expect(result.valid).toBe(false)
+    expect(result.correctIndex).toBe(-1)
+    expect(result.issues).toContainEqual({ code: 'conflicting-answer', markedIndex: 0, answerIndex: 2 })
+  })
+
+  it('collects every issue at once', () => {
+    const result = validateMcqQuestion({ optionCount: 2, markedCorrectIndexes: [0, 1], answer: 'x' })
+    expect(result.valid).toBe(false)
+    expect(result.issues.map((issue) => issue.code)).toEqual([
+      'option-count',
+      'multiple-correct-answers',
+      'invalid-answer',
+    ])
   })
 })
 
 describe('resolveCorrectOptionIndex', () => {
-  it('prefers the first {correct} marker over the answer attribute', () => {
-    expect(resolveCorrectOptionIndex([false, true, false, false], '1')).toBe(1)
+  it('uses the single {correct} marker', () => {
+    expect(resolveCorrectOptionIndex([false, true, false, false], undefined)).toBe(1)
   })
 
-  it('falls back to the answer attribute when nothing is marked', () => {
+  it('uses a valid answer attribute when nothing is marked', () => {
     expect(resolveCorrectOptionIndex([false, false, false, false], '3')).toBe(2)
   })
 
-  it('returns -1 when no correct option is authored', () => {
-    expect(resolveCorrectOptionIndex([false, false], undefined)).toBe(-1)
+  it('accepts marker and answer when they agree', () => {
+    expect(resolveCorrectOptionIndex([false, true, false, false], '2')).toBe(1)
+  })
+
+  it('returns -1 for a conflicting marker and answer', () => {
+    expect(resolveCorrectOptionIndex([true, false, false, false], '2')).toBe(-1)
+  })
+
+  it('returns -1 when more than one option is marked', () => {
+    expect(resolveCorrectOptionIndex([true, false, true, false], undefined)).toBe(-1)
+  })
+
+  it('returns -1 for an invalid answer even with a marker', () => {
+    expect(resolveCorrectOptionIndex([false, true, false, false], '9')).toBe(-1)
+  })
+
+  it('returns -1 for a wrong option count', () => {
+    expect(resolveCorrectOptionIndex([false, true, false], undefined, 3)).toBe(-1)
+    expect(resolveCorrectOptionIndex([true, false, false, false, false], undefined, 5)).toBe(-1)
+  })
+})
+
+describe('describeMcqIssue', () => {
+  it('explains the option count with Persian digits', () => {
+    expect(describeMcqIssue({ code: 'option-count', actual: 3 })).toContain('دقیقاً ۴ گزینه')
+    expect(describeMcqIssue({ code: 'option-count', actual: 3 })).toContain('۳ گزینه دارد')
+    expect(describeMcqIssue({ code: 'option-count', actual: 5 })).toContain('۵ گزینه دارد')
+  })
+
+  it('explains a missing correct answer', () => {
+    expect(describeMcqIssue({ code: 'no-correct-answer' })).toContain('پاسخ صحیح برای این سؤال مشخص نشده است')
+  })
+
+  it('names the multiply-marked options', () => {
+    expect(describeMcqIssue({ code: 'multiple-correct-answers', indexes: [0, 2] })).toContain('گزینه‌های ۱، ۳')
+  })
+
+  it('quotes the invalid answer value', () => {
+    expect(describeMcqIssue({ code: 'invalid-answer', value: '9' })).toContain('«9»')
+    expect(describeMcqIssue({ code: 'invalid-answer', value: '9' })).toContain('بین ۱ تا ۴')
+  })
+
+  it('explains a conflict with both option numbers', () => {
+    const message = describeMcqIssue({ code: 'conflicting-answer', markedIndex: 0, answerIndex: 2 })
+    expect(message).toContain('گزینه‌ی ۱')
+    expect(message).toContain('گزینه‌ی ۳')
+    expect(message).toContain('تعارض')
   })
 })
 

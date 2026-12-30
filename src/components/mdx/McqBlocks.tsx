@@ -9,13 +9,16 @@ import {
   type ReactNode,
 } from 'react'
 import { clsx } from 'clsx'
-import { BookOpen, Check, ClipboardList, RotateCcw, Trophy, X } from 'lucide-react'
+import { BookOpen, Check, ClipboardList, RotateCcw, TriangleAlert, Trophy, X } from 'lucide-react'
 import {
+  describeMcqIssue,
   mcqOutcome,
   persianOptionNumber,
-  resolveCorrectOptionIndex,
   summarizeMcq,
+  validateMcqQuestion,
   type McqOutcome,
+  type McqValidationIssue,
+  type McqValidationResult,
 } from '../../lib/mcq'
 
 /**
@@ -88,8 +91,44 @@ function flagOn(value: unknown): boolean {
   return value === true || value === '' || value === 'true'
 }
 
+/** Splits `:::mcq` children into prompt blocks, `:::option` elements and the `:::explain` content. */
+function splitMcqChildren(children: ReactNode): {
+  prompt: ReactNode[]
+  options: ReactElement[]
+  explainNode: ReactNode
+} {
+  const prompt: ReactNode[] = []
+  const options: ReactElement[] = []
+  let explainNode: ReactNode = null
+  for (const child of Children.toArray(children)) {
+    if (isMcqPart(child, 'option', McqOption as never)) options.push(child as ReactElement)
+    else if (isMcqPart(child, 'explain', McqExplain as never)) explainNode = (child as ReactElement).props.children
+    else prompt.push(child)
+  }
+  return { prompt, options, explainNode }
+}
+
+function markedCorrectIndexesOf(options: readonly ReactElement[]): number[] {
+  const indexes: number[] = []
+  options.forEach((option, index) => {
+    if (flagOn((option.props as { correct?: unknown }).correct)) indexes.push(index)
+  })
+  return indexes
+}
+
+/** Validates a `:::mcq` element without rendering it, so `Mcquiz` can count only answerable questions. */
+function analyzeMcqElement(element: ReactElement): McqValidationResult {
+  const props = element.props as McqQuestionProps
+  const { options } = splitMcqChildren(props.children)
+  return validateMcqQuestion({
+    optionCount: options.length,
+    markedCorrectIndexes: markedCorrectIndexesOf(options),
+    answer: props.answer,
+  })
+}
+
 interface McqQuestionProps {
-  /** 1-based fallback for the correct option (`answer="2"` = گزینه‌ی دوم); `{correct}` on an option wins. */
+  /** 1-based correct option (`answer="2"` = گزینه‌ی دوم), strictly 1–4 when present; must agree with any `{correct}` marker. See `validateMcqQuestion`. */
   answer?: string
   /** Plain-text explanation fallback when there is no `:::explain` block. */
   explanation?: string
@@ -103,17 +142,13 @@ export function McqQuestion({ answer, explanation: explanationText, topic, revie
   const group = useContext(McqGroupContext)
   const [selected, setSelected] = useState(-1)
 
-  const prompt: ReactNode[] = []
-  const options: ReactElement[] = []
-  let explainNode: ReactNode = null
-  for (const child of Children.toArray(children)) {
-    if (isMcqPart(child, 'option', McqOption as never)) options.push(child as ReactElement)
-    else if (isMcqPart(child, 'explain', McqExplain as never)) explainNode = (child as ReactElement).props.children
-    else prompt.push(child)
-  }
-
-  const marked = options.map((option) => flagOn((option.props as { correct?: unknown }).correct))
-  const correctIndex = resolveCorrectOptionIndex(marked, answer)
+  const { prompt, options, explainNode } = splitMcqChildren(children)
+  const validation = validateMcqQuestion({
+    optionCount: options.length,
+    markedCorrectIndexes: markedCorrectIndexesOf(options),
+    answer,
+  })
+  const correctIndex = validation.correctIndex
   const outcome: McqOutcome = mcqOutcome(selected, correctIndex)
   const answered = selected >= 0
   const review = (topic ?? reviewTopic ?? '').trim()
@@ -139,6 +174,20 @@ export function McqQuestion({ answer, explanation: explanationText, topic, revie
     const next = buttons[(current + (forward ? 1 : -1) + buttons.length) % buttons.length]
     next?.focus()
     event.preventDefault()
+  }
+
+  if (!validation.valid) {
+    return (
+      <div
+        data-mcq-question=""
+        data-status="invalid"
+        data-mcq-invalid=""
+        className="rounded-[var(--radius-sm)] border border-dashed border-[var(--danger)] bg-[var(--surface)] p-3 sm:p-4"
+      >
+        <div className="mcq-prompt text-sm leading-7 text-[var(--text)]">{prompt}</div>
+        <McqContentError issues={validation.issues} />
+      </div>
+    )
   }
 
   return (
@@ -281,6 +330,30 @@ export function McqQuestion({ answer, explanation: explanationText, topic, revie
   )
 }
 
+/** Explicit authoring-error panel: an invalid question is shown, but never answerable. */
+function McqContentError({ issues }: { issues: McqValidationIssue[] }) {
+  return (
+    <div
+      role="alert"
+      data-mcq-error=""
+      className="mt-3 rounded-[var(--radius-sm)] border border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_6%,transparent)] p-3 text-sm leading-7"
+    >
+      <p className="m-0 inline-flex items-center gap-1.5 font-bold text-[var(--danger)]">
+        <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
+        خطای محتوا در سؤال چهارگزینه‌ای
+      </p>
+      <p className="m-0 mt-1">این سؤال به دلیل خطای محتوا قابل پاسخ‌دادن نیست:</p>
+      <ul className="m-0 mt-1 list-disc ps-5">
+        {issues.map((issue, index) => (
+          <li key={index} data-mcq-issue={issue.code}>
+            {describeMcqIssue(issue)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function Mcquiz({ title, children }: { title?: string; children?: ReactNode }) {
   const [outcomes, setOutcomes] = useState<McqOutcome[]>([])
   const [resetNonce, setResetNonce] = useState(0)
@@ -288,10 +361,12 @@ export function Mcquiz({ title, children }: { title?: string; children?: ReactNo
   const items = Children.toArray(children)
   // Ordinal of each child among the :::mcq children (-1 for non-questions),
   // computed up front so the map below stays pure.
+  // Only valid questions take part in scoring; an invalid one renders its
+  // content error (see McqQuestion) and is excluded from the summary.
   const questionIndexes: number[] = []
   let nextQuestionIndex = 0
   for (const child of items) {
-    if (isMcqPart(child, 'mcq', McqQuestion as never)) {
+    if (isMcqPart(child, 'mcq', McqQuestion as never) && analyzeMcqElement(child as ReactElement).valid) {
       questionIndexes.push(nextQuestionIndex)
       nextQuestionIndex += 1
     } else {

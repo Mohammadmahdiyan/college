@@ -273,3 +273,181 @@ describe('Markdown integration', () => {
     expect(optionButtons(question)[0].dataset.state).toBe('correct')
   })
 })
+
+describe('McqQuestion validation (content errors)', () => {
+  function issueCodes(question: HTMLElement): string[] {
+    return Array.from(question.querySelectorAll<HTMLElement>('[data-mcq-issue]')).map(
+      (element) => element.dataset.mcqIssue ?? '',
+    )
+  }
+
+  it('rejects a question with fewer than 4 options', async () => {
+    await render(
+      <McqQuestion>
+        <p>سؤال سه‌گزینه‌ای؟</p>
+        <McqOption>الف</McqOption>
+        <McqOption correct>ب</McqOption>
+        <McqOption>ج</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(question.dataset.status).toBe('invalid')
+    expect(question.hasAttribute('data-mcq-invalid')).toBe(true)
+    expect(issueCodes(question)).toEqual(['option-count'])
+    expect(question.textContent).toContain('دقیقاً ۴ گزینه')
+    expect(question.textContent).toContain('۳ گزینه دارد')
+    expect(question.querySelector('[role="alert"]')).not.toBeNull()
+    // Not answerable: no option buttons are rendered at all.
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('rejects a question with more than 4 options', async () => {
+    await render(
+      <McqQuestion>
+        <p>سؤال پنج‌گزینه‌ای؟</p>
+        <McqOption correct>الف</McqOption>
+        <McqOption>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption>د</McqOption>
+        <McqOption>ه</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(question.dataset.status).toBe('invalid')
+    expect(issueCodes(question)).toEqual(['option-count'])
+    expect(question.textContent).toContain('۵ گزینه دارد')
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('is not answerable when no correct option is defined', async () => {
+    await render(
+      <McqQuestion>
+        <p>بدون پاسخ صحیح؟</p>
+        <McqOption>الف</McqOption>
+        <McqOption>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption>د</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(question.dataset.status).toBe('invalid')
+    expect(issueCodes(question)).toEqual(['no-correct-answer'])
+    expect(question.textContent).toContain('پاسخ صحیح برای این سؤال مشخص نشده است')
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('reports multiple {correct} markers instead of picking the first', async () => {
+    await render(
+      <McqQuestion>
+        <p>دو پاسخ علامت‌خورده؟</p>
+        <McqOption>الف</McqOption>
+        <McqOption correct>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption correct>د</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(question.dataset.status).toBe('invalid')
+    expect(issueCodes(question)).toEqual(['multiple-correct-answers'])
+    expect(question.textContent).toContain('بیش از یک گزینه')
+    expect(question.textContent).toContain('گزینه‌های ۲، ۴')
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('rejects an invalid answer value even when a marker exists', async () => {
+    await render(
+      <McqQuestion answer="9">
+        <p>پاسخ نامعتبر؟</p>
+        <McqOption>الف</McqOption>
+        <McqOption correct>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption>د</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(issueCodes(question)).toEqual(['invalid-answer'])
+    expect(question.textContent).toContain('«9»')
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('rejects a marker that conflicts with answer', async () => {
+    await render(
+      <McqQuestion answer="3">
+        <p>تعارض بین نشان‌گر و answer؟</p>
+        <McqOption correct>الف</McqOption>
+        <McqOption>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption>د</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(issueCodes(question)).toEqual(['conflicting-answer'])
+    expect(question.textContent).toContain('تعارض')
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+
+  it('accepts a Persian-digit answer', async () => {
+    await render(
+      <McqQuestion answer="۲">
+        <p>کدام گزینه درست است؟</p>
+        <McqOption>الف</McqOption>
+        <McqOption>ب</McqOption>
+        <McqOption>ج</McqOption>
+        <McqOption>د</McqOption>
+      </McqQuestion>,
+    )
+    const [question] = questions()
+    expect(optionButtons(question)).toHaveLength(4)
+    click(optionButtons(question)[1])
+    expect(question.dataset.status).toBe('correct')
+  })
+
+  it('excludes invalid questions from the group summary', async () => {
+    await render(
+      <Mcquiz title="گروه مختلط">
+        <McqQuestion>
+          <p>سؤال معتبر؟</p>
+          <McqOption correct>بله</McqOption>
+          <McqOption>نه</McqOption>
+          <McqOption>شاید</McqOption>
+          <McqOption>نمی‌دانم</McqOption>
+        </McqQuestion>
+        <McqQuestion>
+          <p>سؤال سه‌گزینه‌ای نامعتبر؟</p>
+          <McqOption correct>الف</McqOption>
+          <McqOption>ب</McqOption>
+          <McqOption>ج</McqOption>
+        </McqQuestion>
+      </Mcquiz>,
+    )
+    const [valid, invalid] = questions()
+    expect(invalid.dataset.status).toBe('invalid')
+    expect(container.textContent).toContain('از ۱ سؤال')
+
+    click(optionButtons(valid)[0])
+    expect(valid.dataset.status).toBe('correct')
+    expect(container.textContent).toContain('۱ پاسخ صحیح')
+    expect(container.textContent).toContain('آزمون کامل شد')
+  })
+
+  it('shows the content error for an invalid :::mcq from Markdown', async () => {
+    const markdown = [
+      ':::mcq{answer="1"}',
+      'سؤال دوگزینه‌ای؟',
+      ':::option',
+      'الف',
+      ':::',
+      ':::option',
+      'ب',
+      ':::',
+      ':::',
+    ].join('\n')
+
+    await render(<MarkdownRenderer markdown={markdown} />)
+    await vi.waitFor(() => expect(questions()).toHaveLength(1))
+    const [question] = questions()
+    expect(question.dataset.status).toBe('invalid')
+    expect(issueCodes(question)).toEqual(['option-count'])
+    expect(optionButtons(question)).toHaveLength(0)
+  })
+})

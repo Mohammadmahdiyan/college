@@ -63,8 +63,8 @@ Interactive four-option questions with immediate per-question feedback. Group se
 
 Authoring notes:
 
-- Put the question as the first block inside `:::mcq`; every `:::option` becomes one option card (four per question by convention). Formulas (`$...$`) work in the question, options and explanation.
-- Mark the correct option either with `{correct}` on its `:::option` **or** with a 1-based `answer="2"` attribute on `:::mcq`. The marker wins when both are present.
+- Put the question as the first block inside `:::mcq`; every `:::option` becomes one option card. Formulas (`$...$`) work in the question, options and explanation.
+- **Validation (enforced at render time):** every `:::mcq` must have **exactly 4 options** and **exactly one correct answer**. Mark it with `{correct}` on its `:::option` **or** with `answer="2"` on `:::mcq` — a single digit 1–4 (Persian/Arabic digits such as `۲` are accepted). If both are written they must agree. Any violation — a different option count, no correct answer, more than one `{correct}`, an invalid `answer` (`0`, `5`, `2.5`, text…), or a marker/`answer` conflict — renders an explicit Persian content-error panel listing each problem, the question is **not answerable**, and inside `:::mcquiz` it is excluded from the score summary. See `validateMcqQuestion` in `src/lib/mcq.ts`.
 - `topic="..."` on `:::mcq` names the topic to revisit; on a wrong answer the reader is pointed back to it. `:::explain` holds the full explanation (supports Markdown/MathJax); a plain `explanation="..."` attribute on `:::mcq` works as a shortcut for short texts.
 - On a correct answer the option turns green with a check and a congratulatory message shows; on a wrong answer the chosen option turns red, the correct one green, and the explanation plus review topic are shown. When every question in a group is answered, the footer reports the correct/wrong counts.
 - This is separate from the typed-answer quiz (`:::quiz` / `:::question` in `src/components/mdx/QuizBlocks.tsx`); both can appear in the same accordion or article. A worked sample lives in `scripts/templates/example-article/index.md`.
