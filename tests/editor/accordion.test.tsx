@@ -35,6 +35,15 @@ async function mount(markdown: string): Promise<HTMLDivElement> {
   return container
 }
 
+/**
+ * Panels mount lazily on first open (src/lib/lazyMount.ts), so panel contents (copy button,
+ * foot SVG, close button) exist only after the item is opened — open it the way a reader would.
+ */
+async function openItem(view: HTMLDivElement, index = 0): Promise<void> {
+  const trigger = view.querySelectorAll<HTMLButtonElement>('.accordion-trigger')[index]
+  await act(async () => trigger?.click())
+}
+
 let container: HTMLDivElement | null = null
 let root: Root | null = null
 
@@ -91,9 +100,13 @@ describe('the plain accordion (no new attributes/fences) is untouched', () => {
     const items = view.querySelectorAll('.accordion-item')
     expect(items).toHaveLength(2)
     expect(view.textContent).toContain('عنوان یکی')
-    // exactly the two toggle triggers (each item also has the standard «بستن این بخش» button)
+    // exactly the two toggle triggers: the standard «بستن این بخش» button lives inside the
+    // panel, which mounts lazily, so while both items are closed there are no other buttons.
     expect(view.querySelectorAll('.accordion-trigger')).toHaveLength(2)
-    expect(view.querySelectorAll('button')).toHaveLength(4)
+    expect(view.querySelectorAll('button')).toHaveLength(2)
+    await openItem(view, 0)
+    // opening mounts the panel, including its close button
+    expect(view.querySelectorAll('button')).toHaveLength(3)
     expect(view.querySelector('[data-accordion-svg]')).toBeNull()
     expect(view.querySelector('.accordion-trigger svg.luna, .accordion-trigger svg')!.classList.contains('size-4')).toBe(true)
   })
@@ -112,13 +125,18 @@ describe('the plain accordion (no new attributes/fences) is untouched', () => {
 describe(':::item{copy} — the «کپی محتوا» button', () => {
   it('shows the copy button only on items that ask for it', async () => {
     const withButton = await mount(withCopy)
+    // the button sits in the lazily-mounted panel: absent while closed, present once opened
+    expect(withButton.textContent).not.toContain('کپی محتوا')
+    await openItem(withButton)
     expect(withButton.textContent).toContain('کپی محتوا')
     const legacy = await mount(plain)
+    await openItem(legacy)
     expect(legacy.textContent).not.toContain('کپی محتوا')
   })
 
   it('copies only this item’s content, not the article and not siblings', async () => {
     const view = await mount(withCopy)
+    await openItem(view)
     const button = [...view.querySelectorAll<HTMLButtonElement>('button')].find((entry) => entry.textContent?.includes('کپی محتوا'))
     expect(button).toBeTruthy()
     await act(async () => button!.click())
@@ -131,15 +149,17 @@ describe(':::item{copy} — the «کپی محتوا» button', () => {
 
   it('does not toggle the accordion when the copy button is clicked', async () => {
     const view = await mount(withCopy)
+    await openItem(view)
     const trigger = view.querySelector('.accordion-trigger')!
-    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
     const button = [...view.querySelectorAll<HTMLButtonElement>('button')].find((entry) => entry.textContent?.includes('کپی محتوا'))!
     await act(async () => button.click())
-    expect(view.querySelector('.accordion-trigger')!.getAttribute('aria-expanded')).toBe('false')
+    expect(view.querySelector('.accordion-trigger')!.getAttribute('aria-expanded')).toBe('true')
   })
 
   it('reports success and failure through the toast system without throwing', async () => {
     const view = await mount(withCopy)
+    await openItem(view)
     const button = [...view.querySelectorAll<HTMLButtonElement>('button')].find((entry) => entry.textContent?.includes('کپی محتوا'))!
     await act(async () => button.click())
     vi.mocked(copyToClipboard).mockRejectedValueOnce(new Error('denied'))
@@ -163,6 +183,7 @@ describe('authored accordion SVG slots', () => {
 
   it('renders the foot SVG at the end of the panel content, only when defined', async () => {
     const view = await mount(withSvgs)
+    await openItem(view)
     const panel = view.querySelector('.accordion-panel')!
     const foot = panel.querySelector('[data-accordion-svg="foot"]')
     expect(foot).toBeTruthy()
@@ -176,8 +197,10 @@ describe('authored accordion SVG slots', () => {
   it('supports the two SVGs independently of each other', async () => {
     const onlyTitle = await mount([':::accordion', ':::item{title="ف"}', 'x', '', '```svg-title', '<svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="4"/></svg>', '```', ':::', ':::'].join('\n'))
     expect(onlyTitle.querySelector('[data-accordion-svg="title"]')).toBeTruthy()
+    await openItem(onlyTitle)
     expect(onlyTitle.querySelector('[data-accordion-svg="foot"]')).toBeNull()
     const onlyFoot = await mount([':::accordion', ':::item{title="ف"}', 'x', '', '```svg-foot', '<svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="4"/></svg>', '```', ':::', ':::'].join('\n'))
+    await openItem(onlyFoot)
     expect(onlyFoot.querySelector('[data-accordion-svg="foot"]')).toBeTruthy()
     expect(onlyFoot.querySelector('[data-accordion-svg="title"]')).toBeNull()
   })

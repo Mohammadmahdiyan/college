@@ -31,9 +31,13 @@ export async function discoverContentDirectories(root: string): Promise<string[]
       throw error
     })
     if (directory !== root) found.push(directory)
-    if (entries.some((entry) => entry.isFile() && entry.name === 'index.md')) return
+    // An article folder may hold nested articles (e.g. a course hub with one folder per topic):
+    // keep descending so they are registered too. A book's `pages/` folder is the one exception —
+    // its numbered files are pages of the article, never folders of their own.
+    const isArticleFolder = entries.some((entry) => entry.isFile() && entry.name === 'index.md')
     for (const entry of entries
       .filter((item) => item.isDirectory() && !isSkippedChild(root, directory, item.name))
+      .filter((item) => !(isArticleFolder && item.name === 'pages'))
       .sort((a, b) => a.name.localeCompare(b.name))) {
       await walk(path.join(directory, entry.name))
     }
@@ -51,12 +55,14 @@ export async function discoverArticleDirectories(root: string): Promise<string[]
     })
     const relative = articlePathSlug(root, directory)
     if (relative.split('/').includes('story')) return
-    if (entries.some((entry) => entry.isFile() && entry.name === 'index.md')) {
-      found.push(directory)
-      return
-    }
+    const isArticleFolder = entries.some((entry) => entry.isFile() && entry.name === 'index.md')
+    if (isArticleFolder) found.push(directory)
+    // Nested articles below an article folder are articles in their own right (a course hub folder
+    // holding one folder per topic). The exception is a book's `pages/` folder: numbered page files
+    // belong to the enclosing book and must never surface as articles.
     for (const entry of entries
       .filter((item) => item.isDirectory() && !isSkippedChild(root, directory, item.name))
+      .filter((item) => !(isArticleFolder && item.name === 'pages'))
       .sort((a, b) => a.name.localeCompare(b.name))) {
       await walk(path.join(directory, entry.name))
     }

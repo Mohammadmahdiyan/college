@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { normalizeWithMap, type NormalizedText } from './normalize'
+import { hasUnmountedLazy, revealUnmountedLazy } from './lazyMount'
 import { QUOTE_EXPAND_EVENT } from './quotes'
 import type { TextAnchor } from './textLink'
 
@@ -227,8 +228,15 @@ export function useFindInPage(term: string | null, ready: boolean, occurrence = 
       const body = document.querySelector('.article-body') ?? null
       const range = body ? locateText(body, term as string, occurrence, endTerm) : null
       if (!range) {
-        // The Markdown is rendered asynchronously; keep trying for a few seconds.
-        if (++attempts < 40) timers.push(window.setTimeout(attempt, 100))
+        // The Markdown is rendered asynchronously; keep trying for a few seconds. The match may
+        // also sit inside a lazy block that has not mounted yet (a closed accordion/spoiler):
+        // mount those blocks (still closed) layer by layer so the text can be located, then
+        // revealRange opens the one that hides it. The attempt cap only stops a truly absent term.
+        const revealed = body ? revealUnmountedLazy(body) : false
+        const pending = body ? hasUnmountedLazy(body) : false
+        if ((++attempts < 40 || revealed || pending) && attempts < 300) {
+          timers.push(window.setTimeout(attempt, 100))
+        }
         return
       }
       const opened = revealRange(range)

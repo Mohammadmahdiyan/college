@@ -48,7 +48,7 @@ import {
   Tooltip,
   UnknownDirective,
 } from './mdx/ContentBlocks'
-import { AccordionItem as MdxAccordionItem, Accordion as MdxAccordion, Modal } from './mdx/InteractiveBlocks'
+import { AccordionItem as MdxAccordionItem, Accordion as MdxAccordion, Modal, nodeText } from './mdx/InteractiveBlocks'
 import { Quiz, QuizQuestion } from './mdx/QuizBlocks'
 import { McqExplain, McqOption, McqQuestion, Mcquiz } from './mdx/McqBlocks'
 import { NumberLineFigure } from './mdx/NumberLine'
@@ -809,6 +809,8 @@ const markdownComponents: MarkdownComponents = {
 interface MarkdownRendererProps {
   markdown: string
   className?: string
+  /** Called once per markdown with the plain text of the rendered tree (article-level AI buttons). */
+  onTextReady?: (text: string) => void
 }
 
 interface RenderedMarkdown {
@@ -828,16 +830,27 @@ function MarkdownSkeleton() {
   )
 }
 
-export function MarkdownRenderer({ markdown, className }: MarkdownRendererProps) {
+export function MarkdownRenderer({ markdown, className, onTextReady }: MarkdownRendererProps) {
   const processor = useMemo(() => createMarkdownProcessor(markdownComponents), [])
   const [rendered, setRendered] = useState<RenderedMarkdown | null>(null)
+  const onTextReadyRef = useRef(onTextReady)
+  useEffect(() => {
+    onTextReadyRef.current = onTextReady
+  })
 
   useEffect(() => {
     let cancelled = false
 
     void processor.process(normalizeQuotes(normalizeDirectiveFences(markdown))).then(
       (file) => {
-        if (!cancelled) setRendered({ source: markdown, content: file.result as ReactNode })
+        if (cancelled) return
+        const content = file.result as ReactNode
+        setRendered({ source: markdown, content })
+        // Only walked when the caller asked for it (the article-level AI buttons): the same plain
+        // text an accordion item hands to its own AI buttons.
+        if (onTextReadyRef.current) {
+          onTextReadyRef.current(nodeText(content).replace(/\s+/g, ' ').trim())
+        }
       },
       (error: unknown) => {
         if (!cancelled) {

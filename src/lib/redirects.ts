@@ -18,5 +18,7 @@
  * should never silently come alive again on its own.
  */
 export const permanentRedirects: Readonly<Record<string, string>> = {
-  '/media/sem1/mathIntro': '/media/sem1/basicMath/Intro',
+  '/media/sem1/mathIntro': '/media/sem1/basicMath/intro',
+  // The Basic Math intro article became a course hub with one article per topic (2026-12-31).
+  '/media/sem1/basicMath/Intro': '/media/sem1/basicMath/intro',
 }

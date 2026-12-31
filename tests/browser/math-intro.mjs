@@ -4,63 +4,65 @@ const browser = await launch()
 const errors = []
 process.on('unhandledRejection', (error) => errors.push(String(error)))
 
-// ── 1) the public article page: buttons appear only here, per accordion
+// ── 1) the public course pages: the old single-article address redirects to the hub,
+//        each topic is its own article carrying the article-level AI buttons (ai: true)
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'fa-IR' })
 const page = await context.newPage()
 page.on('pageerror', (error) => errors.push(error.message))
 await page.goto(`${BASE}/media/sem1/basicMath/Intro`, { waitUntil: 'domcontentloaded' })
-await page.waitForSelector('mjx-container', { timeout: 60_000 })
 await page.waitForTimeout(1500)
+record('the old Intro address redirects to the course hub', page.url().includes('/media/sem1/basicMath/intro'), page.url())
 
+const hubText = await page.locator('main').innerText().catch(() => page.locator('body').innerText())
 const expectedTitles = [
-  '۱. اعداد صحیح و اعداد طبیعی',
-  '۲. اعداد مثبت و منفی',
-  '۳. مقایسه و مرتب‌کردن اعداد',
-  '۴. جمع و تفریق اعداد صحیح',
-  '۵. ضرب و تقسیم اعداد صحیح',
-  '۶. کسرها و عملیات روی کسرها',
-  '۷. اعداد اعشاری',
-  '۸. نسبت و تناسب',
-  '۹. درصد و کاربردهای آن',
-  '۱۰. توان و مفهوم آن',
-  '۱۱. جذر و ریشهٔ دوم',
-  '۱۲. عبارت‌های جبری',
-  '۱۳. مقدار عددی عبارت‌های جبری',
-  '۱۴. معادله و حل معادلات ساده',
-  '۱۵. محیط و مساحت اشکال هندسی',
-  '۱۶. زاویه‌ها و روابط بین آن‌ها',
-  '۱۷. حجم و مساحت اجسام هندسی',
-  '۱۸. اعداد گویا',
-  '۱۹. نمایش اعداد گویا روی محور',
-  '۲۰. عددهای گنگ و حقیقی',
+  '۶. مفهوم مجهول و متغیر',
+  '۷. محور اعداد',
+  '۸. مقایسه و مرتب‌سازی اعداد',
+  '۹. اعداد طبیعی',
+  '۱۰. اعداد صحیح',
+  '۱۲. ضرب و تقسیم',
+  '۱۳. ترتیب انجام عملیات',
+  '۱۴. پرانتز و عبارت‌های عددی',
+  '۱۵. بخش‌پذیری',
+  '۱۶. مضرب و مقسوم‌علیه',
+  '۱۷. اعداد اول و مرکب',
+  '۱۸. ب.م.م و ک.م.م',
+  '۱۹. مفهوم کسر',
+  '۲۰. صورت و مخرج کسر',
+  '۲۱. کسرهای مساوی',
+  '۲۲. ساده‌کردن کسر',
+  '۲۳. مقایسه کسرها',
+  '۲۴. جمع و تفریق کسر',
+  '۲۵. ضرب و تقسیم کسر',
+  '۲۶. اعداد اعشاری',
+  '۲۷. عملیات اعداد اعشاری',
+  '۲۸. تبدیل کسر به اعشار و برعکس',
+  '۲۹. نسبت',
 ]
-const bodyText = await page.locator('main').innerText().catch(() => page.locator('body').innerText())
 let lastIndex = -1
 let orderOk = true
 for (const title of expectedTitles) {
-  const index = bodyText.indexOf(title)
+  const index = hubText.indexOf(title)
   if (index === -1 || index <= lastIndex) orderOk = false
   lastIndex = Math.max(lastIndex, index)
 }
-record('the accordion titles appear in the fixed order', orderOk, expectedTitles.map((t) => bodyText.indexOf(t)).join(','))
+record('the hub lists the 23 topics in course order', orderOk, expectedTitles.map((t) => hubText.indexOf(t)).join(','))
+const hubTopicLinks = await page.locator('main a[href^="/media/sem1/basicMath/intro/"]').count()
+record('the hub links to 23 topic articles', hubTopicLinks === 23, String(hubTopicLinks))
+record('the hub carries no quiz inputs', (await page.locator('main input').count()) === 0)
 
-const triggers = page.locator('.accordion-trigger')
-record('twenty accordions render', (await triggers.count()) === 20, String(await triggers.count()))
-for (let i = 0; i < 20; i += 1) {
-  await triggers.nth(i).click()
-  await page.waitForTimeout(120)
-}
+// A topic article: own content + the two article-level AI buttons.
+await page.goto(`${BASE}/media/sem1/basicMath/intro/ratio`, { waitUntil: 'domcontentloaded' })
+await page.waitForSelector('mjx-container', { timeout: 60_000 })
+await page.waitForTimeout(1500)
+const topicText = await page.locator('main').innerText().catch(() => page.locator('body').innerText())
+record('the ratio article shows its teaching text', topicText.includes('نسبت'), topicText.slice(0, 60))
+record('the ratio article links back to the hub', topicText.includes('فهرست همهٔ مباحث'), topicText.slice(0, 60))
+
 const continueButtons = page.getByRole('button', { name: 'ادامه آموزش با هوش مصنوعی' })
 const summarizeButtons = page.getByRole('button', { name: 'خلاصه‌کردن مبحث با هوش مصنوعی' })
-record('this article: twenty «ادامه آموزش با هوش مصنوعی» buttons', (await continueButtons.count()) === 20, String(await continueButtons.count()))
-record('this article: twenty «خلاصه‌کردن مبحث با هوش مصنوعی» buttons', (await summarizeButtons.count()) === 20, String(await summarizeButtons.count()))
-
-const firstTrigger = page.locator('.accordion-trigger').first()
-await firstTrigger.click()
-await page.waitForTimeout(400)
-const panelText = await page.locator('.accordion-panel').first().innerText()
-record('opening the first accordion reveals its teaching text', panelText.includes('اعداد طبیعی'), panelText.slice(0, 60))
-record('each accordion lists its search keywords', panelText.includes('کلیدواژه'), panelText.slice(-120))
+record('this article: one «ادامه آموزش با هوش مصنوعی» button', (await continueButtons.count()) === 1, String(await continueButtons.count()))
+record('this article: one «خلاصه‌کردن مبحث با هوش مصنوعی» button', (await summarizeButtons.count()) === 1, String(await summarizeButtons.count()))
 
 await continueButtons.first().click()
 await page.waitForTimeout(600)
@@ -71,7 +73,7 @@ await summarizeButtons.first().click()
 await page.waitForTimeout(600)
 record('«خلاصه‌کردن» opens the assistant picker', (await page.getByText('کدوم هوش مصنوعی رو ترجیح میدی؟').count()) > 0)
 await page.keyboard.press('Escape')
-const latexVisible = bodyText.includes('\\frac') || bodyText.includes('\\sqrt') || bodyText.includes('\\mathbb')
+const latexVisible = topicText.includes('\\frac') || topicText.includes('\\sqrt') || topicText.includes('\\mathbb')
 record('no LaTeX source is visible on the page', !latexVisible, 'mathIntro')
 await page.screenshot({ path: shot('math-intro.png'), fullPage: false })
 await context.close()
@@ -107,7 +109,7 @@ await context.close()
   await searchPage.goto(`${BASE}/media/sem1?q=${encodeURIComponent('محتوا::قدر مطلق')}`, { waitUntil: 'domcontentloaded' })
   await searchPage.waitForTimeout(2000)
   const searchText = await searchPage.locator('main').innerText().catch(() => searchPage.locator('body').innerText())
-  record('the site search finds the article via «محتوا::قدر مطلق»', searchText.includes('مقدمه‌ای بر ریاضیات'), searchText.slice(0, 160))
+  record('the site search finds the topic article via «محتوا::قدر مطلق»', searchText.includes('اعداد صحیح'), searchText.slice(0, 160))
   await searchCtx.close()
 }
 

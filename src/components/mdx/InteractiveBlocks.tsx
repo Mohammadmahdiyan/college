@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Copy, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import { toast } from 'react-toastify'
 import { copyToClipboard } from '../../lib/clipboard.ts'
+import { LAZY_MOUNT_EVENT } from '../../lib/lazyMount.ts'
 import { AiSectionButtons } from '../AiSectionButtons'
 import { AccordionSvg } from './AccordionSvg'
 
@@ -32,7 +33,9 @@ interface FaqEntry {
   acceptedAnswer: { '@type': string; text: string }
 }
 
-function nodeText(node: ReactNode): string {
+/** The plain text of a rendered node tree (formulas keep their LaTeX source as text). */
+// eslint-disable-next-line react-refresh/only-export-components -- nodeText is also used by MarkdownRenderer for `ai: true` articles
+export function nodeText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   if (Array.isArray(node)) return node.map(nodeText).join(' ')
   if (isValidElement<{ children?: ReactNode; alt?: string }>(node)) {
@@ -81,36 +84,42 @@ export function Accordion({
   const [openIndex, setOpenIndex] = useState<number | null>(firstOpen >= 0 ? firstOpen : null)
 
   const isFaq = faq === true || faq === '' || faq === 'true' || title?.trim() === 'سوالات متداول'
-  let parsedFaqItems: { question: string; answer: string }[] | undefined
-  if (faqItems) {
-    try {
-      const parsed: unknown = JSON.parse(faqItems)
-      if (Array.isArray(parsed) && parsed.every((item) =>
-        typeof item === 'object' && item !== null &&
-        'question' in item && typeof item.question === 'string' &&
-        'answer' in item && typeof item.answer === 'string'
-      )) {
-        parsedFaqItems = parsed
+  // The FAQ schema text walks every item's content subtree: memoize it so a re-render of the
+  // group (e.g. an item mounting its panel) never re-walks the whole group.
+  const { schema } = useMemo(() => {
+    let parsedFaqItems: { question: string; answer: string }[] | undefined
+    if (faqItems) {
+      try {
+        const parsed: unknown = JSON.parse(faqItems)
+        if (Array.isArray(parsed) && parsed.every((item) =>
+          typeof item === 'object' && item !== null &&
+          'question' in item && typeof item.question === 'string' &&
+          'answer' in item && typeof item.answer === 'string'
+        )) {
+          parsedFaqItems = parsed
+        }
+      } catch {
+        parsedFaqItems = undefined
       }
-    } catch {
-      parsedFaqItems = undefined
     }
-  }
-  const questions = isFaq
-    ? [...(parsedFaqItems ?? []), ...faqEntries(children).map((entry) => ({
-        question: entry.name,
-        answer: entry.acceptedAnswer.text,
-      }))]
-        .filter((entry, index, entries) => entries.findIndex((candidate) => candidate.question === entry.question) === index)
-        .map(({ question, answer }) => ({
-          '@type': 'Question',
-          name: question,
-          acceptedAnswer: { '@type': 'Answer', text: answer },
-        }))
-    : []
-  const schema = questions.length > 0
-    ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions }).replace(/</g, '\\u003c')
-    : null
+    const questions = isFaq
+      ? [...(parsedFaqItems ?? []), ...faqEntries(children).map((entry) => ({
+          question: entry.name,
+          answer: entry.acceptedAnswer.text,
+        }))]
+          .filter((entry, index, entries) => entries.findIndex((candidate) => candidate.question === entry.question) === index)
+          .map(({ question, answer }) => ({
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: { '@type': 'Answer', text: answer },
+          }))
+      : []
+    return {
+      schema: questions.length > 0
+        ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: questions }).replace(/</g, '\\u003c')
+        : null,
+    }
+  }, [isFaq, faqItems, children])
   const schemaId = useId()
 
   useEffect(() => {
@@ -219,8 +228,22 @@ export function AccordionItem({ title = 'جزئیات', open = false, copy = fal
     })
   }
   const [ownExpanded, setOwnExpanded] = useState(isOn(open))
+  // The panel content mounts only after the first open (a deep link may mount it earlier, still
+  // closed — see src/lib/lazyMount.ts): a closed item then costs just its header bar instead of
+  // the whole subtree of paragraphs, MathJax formulas, quizzes and figures.
+  const [hasMounted, setHasMounted] = useState(() => isOn(open) || (single ? single.openIndex === single.index : false))
+  const sectionRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (hasMounted) return
+    const section = sectionRef.current
+    if (!section) return
+    const mount = () => setHasMounted(true)
+    section.addEventListener(LAZY_MOUNT_EVENT, mount)
+    return () => section.removeEventListener(LAZY_MOUNT_EVENT, mount)
+  }, [hasMounted])
   // The plain text of this very accordion, bound to its AI buttons (never the article, never a sibling section).
-  const sectionText = useMemo(() => nodeText(rest).replace(/\s+/g, ' ').trim(), [rest])
+  // It is only read once the panel has mounted, so a never-opened item never pays for the walk.
+  const sectionText = useMemo(() => (hasMounted ? nodeText(rest).replace(/\s+/g, ' ').trim() : ''), [hasMounted, rest])
   const sectionTitle = typeof title === 'string' ? title.trim() : ''
   // `:::item{copy}`: only this item's content is copied — never the page, never a sibling accordion.
   const copyEnabled = isOn(copy) || copy === ''
@@ -237,6 +260,7 @@ export function AccordionItem({ title = 'جزئیات', open = false, copy = fal
   // In single mode the accordion decides which item is open; otherwise every item keeps its own state.
   const expanded = single ? single.openIndex === single.index : ownExpanded
   const toggle = () => {
+    if (!expanded) setHasMounted(true)
     if (single) single.setOpenIndex(expanded ? null : single.index)
     else setOwnExpanded((value) => !value)
   }
@@ -244,7 +268,7 @@ export function AccordionItem({ title = 'جزئیات', open = false, copy = fal
   const panelId = `accordion-panel-${id}`
 
   return (
-    <section data-open={expanded} className="accordion-item overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-alt)]">
+    <section ref={sectionRef} data-open={expanded} data-lazy-unmounted={hasMounted ? undefined : ''} className="accordion-item overflow-hidden rounded-[var(--radius-sm)] bg-[var(--surface-alt)]">
       <h3 className="m-0">
         <button
           id={triggerId}
@@ -274,37 +298,41 @@ export function AccordionItem({ title = 'جزئیات', open = false, copy = fal
             }}
             className="accordion-panel px-4 py-3 text-start text-sm leading-6 text-[var(--text-muted)]"
           >
-            {copyEnabled && (
-              <div className="not-prose mb-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    void copyContent()
-                  }}
-                  aria-label={`کپی محتوای «${sectionTitle}»`}
-                  title="کپی محتوای همین آکاردئون"
-                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[var(--surface-strong)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--brand)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]"
-                >
-                  <Copy aria-hidden="true" className="size-3.5" />
-                  کپی محتوا
-                </button>
-              </div>
+            {hasMounted && (
+              <>
+                {copyEnabled && (
+                  <div className="not-prose mb-2 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        void copyContent()
+                      }}
+                      aria-label={`کپی محتوای «${sectionTitle}»`}
+                      title="کپی محتوای همین آکاردئون"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[var(--surface-strong)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--brand)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]"
+                    >
+                      <Copy aria-hidden="true" className="size-3.5" />
+                      کپی محتوا
+                    </button>
+                  </div>
+                )}
+                {rest}
+                {footSvg.length > 0 && <div className="flex justify-center">{footSvg}</div>}
+                {aiEnabled && sectionText && <AiSectionButtons title={sectionTitle} text={sectionText} />}
+                <div className="mt-4 flex justify-center border-t border-[var(--border-light)] pt-3">
+                  <button
+                    type="button"
+                    onClick={closeSelf}
+                    aria-controls={panelId}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[var(--surface-strong)] px-4 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--brand)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]"
+                  >
+                    <ChevronUp aria-hidden="true" className="size-4" />
+                    بستن این بخش
+                  </button>
+                </div>
+              </>
             )}
-            {rest}
-            {footSvg.length > 0 && <div className="flex justify-center">{footSvg}</div>}
-            {aiEnabled && sectionText && <AiSectionButtons title={sectionTitle} text={sectionText} />}
-            <div className="mt-4 flex justify-center border-t border-[var(--border-light)] pt-3">
-              <button
-                type="button"
-                onClick={closeSelf}
-                aria-controls={panelId}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[var(--surface-strong)] px-4 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--brand)] hover:text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--info)]"
-              >
-                <ChevronUp aria-hidden="true" className="size-4" />
-                بستن این بخش
-              </button>
-            </div>
           </div>
         </div>
       </div>
