@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MarkdownRenderer } from '../src/components/MarkdownRenderer'
 import { buildContinuePrompt, buildSummarizePrompt } from '../src/lib/aiSection'
+import { revealUnmountedLazy } from '../src/lib/lazyMount'
 
 /**
  * Guards the basicMath/Intro article (topics 6 «مفهوم مجهول و متغیر»,
@@ -13,6 +14,10 @@ import { buildContinuePrompt, buildSummarizePrompt } from '../src/lib/aiSection'
  * exercises, the typed fill-in quiz, the MCQ sets (each question exactly
  * 4 options, each valid), and the two automatic AI section buttons from
  * `:::accordion{ai}`.
+ *
+ * Panels mount lazily on first open (src/lib/lazyMount.ts), so `renderArticle` reveals every
+ * block first — the same way a deep link does — before asserting content; the first test also
+ * pins the initially-unmounted state (headers only, no questions/figures/inputs in the DOM).
  */
 
 vi.setConfig({ testTimeout: 60000 })
@@ -34,7 +39,7 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-async function renderArticle(): Promise<void> {
+async function renderShell(): Promise<void> {
   await act(async () => {
     // The article title heading renders a HeadingLink, which needs a Router.
     root.render(
@@ -43,6 +48,27 @@ async function renderArticle(): Promise<void> {
       </MemoryRouter>,
     )
   })
+}
+
+/**
+ * Accordion/spoiler panels mount lazily on first open (see src/lib/lazyMount.ts), so right after
+ * the render only the topic headers are in the DOM. Mount everything the way a deep link does —
+ * layer by layer, since blocks nested inside a just-mounted block enter the DOM a render later.
+ */
+async function mountAllLazyContent(): Promise<void> {
+  await vi.waitFor(() => expect(container.querySelectorAll('.accordion-trigger').length).toBeGreaterThan(0), {
+    timeout: 60000,
+  })
+  for (let depth = 0; depth < 10 && container.querySelector('[data-lazy-unmounted]'); depth++) {
+    await act(async () => {
+      revealUnmountedLazy(container)
+    })
+  }
+}
+
+async function renderArticle(): Promise<void> {
+  await renderShell()
+  await mountAllLazyContent()
 }
 
 function mcqQuestions(): HTMLElement[] {
@@ -61,7 +87,14 @@ function click(element: HTMLElement): void {
 
 describe('basicMath/Intro article (topic 6)', () => {
   it('contains the topics 6–29 structure with no leaked fences', async () => {
-    await renderArticle()
+    await renderShell()
+    // The 23 topic headers mount immediately, but their panels are lazy: no MCQ, figure or quiz
+    // input exists in the DOM until its topic is opened (or a deep link reveals every block).
+    await vi.waitFor(() => expect(container.querySelectorAll('.accordion-item')).toHaveLength(23), { timeout: 60000 })
+    expect(mcqQuestions()).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('input')).toHaveLength(0)
+    await mountAllLazyContent()
     await vi.waitFor(() => expect(mcqQuestions().length).toBeGreaterThan(0), { timeout: 60000 })
     expect(container.textContent).toContain('مفهوم مجهول و متغیر')
     expect(container.textContent).toContain('محور اعداد')

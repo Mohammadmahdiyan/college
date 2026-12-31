@@ -29,6 +29,7 @@ import { confirmAdultAccess, useAdultAccess } from '../lib/adultAccess'
 import { resolveHeadingTarget } from '../lib/headingTarget'
 import { parseVideoHash } from '../lib/videoLink'
 import { VIDEO_SELECTOR, openAncestors, seekToVideo } from '../lib/videoSeek'
+import { openAccordionAncestors, revealUnmountedLazy } from '../lib/lazyMount'
 
 interface FolderPageData {
   title: string
@@ -270,6 +271,7 @@ export function ArticlePage({
     if (!markdown || !location.hash || parseVideoHash(location.hash)) return
     let finished = false
     let flashTimeout = 0
+    let correctTimeout = 0
     const fragment = location.hash.slice(1)
     let decodedFragment = fragment
     try {
@@ -289,11 +291,27 @@ export function ArticlePage({
       const target = id
         ? [...body.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')].find((heading) => heading.id === id)
         : null
-      if (!target || finished) return
+      if (!target || finished) {
+        // The heading may sit inside a lazy block that has not mounted yet: mount those blocks
+        // (still closed) and let the observer retry once the heading is in the DOM, with a fresh
+        // deadline instead of the original one.
+        if (!finished && revealUnmountedLazy(body)) {
+          window.clearTimeout(deadline)
+          deadline = window.setTimeout(() => observer.disconnect(), 5000)
+        }
+        return
+      }
       finished = true
       // A heading inside a closed accordion / spoiler is opened first, or there would be nothing to scroll to.
       openAncestors(target)
+      const openedAccordion = openAccordionAncestors(target)
       target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'start' })
+      if (openedAccordion) {
+        // The panel is still animating open; land on the heading once it has settled.
+        correctTimeout = window.setTimeout(() => {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' })
+        }, 450)
+      }
       target.classList.remove('article-heading-flash')
       void target.offsetWidth
       target.classList.add('article-heading-flash')
@@ -303,11 +321,12 @@ export function ArticlePage({
     }
     const observer = new MutationObserver(scrollToTarget)
     observer.observe(body, { childList: true, subtree: true })
-    const deadline = window.setTimeout(() => observer.disconnect(), 5000)
+    let deadline = window.setTimeout(() => observer.disconnect(), 5000)
     scrollToTarget()
     return () => {
       window.clearTimeout(deadline)
       window.clearTimeout(flashTimeout)
+      window.clearTimeout(correctTimeout)
       observer.disconnect()
       body.querySelectorAll('.article-heading-flash').forEach((heading) => {
         heading.classList.remove('article-heading-flash')
@@ -324,18 +343,28 @@ export function ArticlePage({
     let finished = false
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const attempt = () => {
+      if (finished) return
+      // A video inside a lazy block is absent until the block mounts — and the link index counts
+      // every video in reading order — so mount the pending blocks first and retry (via the
+      // observer) once they are in the DOM, with a fresh deadline.
+      if (revealUnmountedLazy(body)) {
+        window.clearTimeout(deadline)
+        deadline = window.setTimeout(() => observer.disconnect(), 5000)
+        return
+      }
       const target = body.querySelectorAll<HTMLElement>(VIDEO_SELECTOR)[link.index]
-      if (!target || finished) return
+      if (!target) return
       finished = true
       observer.disconnect()
       window.clearTimeout(deadline)
       openAncestors(target)
+      openAccordionAncestors(target)
       target.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' })
       seekToVideo(target, link.seconds)
     }
     const observer = new MutationObserver(attempt)
     observer.observe(body, { childList: true, subtree: true })
-    const deadline = window.setTimeout(() => observer.disconnect(), 5000)
+    let deadline = window.setTimeout(() => observer.disconnect(), 5000)
     attempt()
     return () => {
       window.clearTimeout(deadline)

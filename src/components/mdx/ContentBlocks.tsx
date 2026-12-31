@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { ImageWithFallback } from '../ImageWithFallback'
+import { LAZY_MOUNT_EVENT } from '../../lib/lazyMount.ts'
 
 const surfaceCallout =
   'not-prose rounded-[var(--radius-md)] border border-[var(--border-light)] bg-[color-mix(in_srgb,var(--text)_2%,transparent)] transition-colors hover:bg-[color-mix(in_srgb,var(--text)_4%,transparent)]'
@@ -279,10 +280,37 @@ export function Card({ title, image, children }: { title?: string; image?: strin
 }
 
 export function Collapse({ title = 'نمایش جزئیات', children }: { title?: string; children?: ReactNode }) {
+  // The content inside mounts only after the first open (a deep link may mount it earlier, still
+  // closed — see src/lib/lazyMount.ts): a closed spoiler then costs no DOM/MathJax up front.
+  const [hasMounted, setHasMounted] = useState(false)
+  const detailsRef = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (hasMounted) return
+    const details = detailsRef.current
+    if (!details) return
+    const mount = () => setHasMounted(true)
+    details.addEventListener(LAZY_MOUNT_EVENT, mount)
+    return () => details.removeEventListener(LAZY_MOUNT_EVENT, mount)
+  }, [hasMounted])
+
   return (
-    <details className={clsx('not-prose my-4 border px-4', surfaceCallout)}>
+    <details
+      ref={detailsRef}
+      data-lazy-unmounted={hasMounted ? undefined : ''}
+      onToggle={(event) => {
+        if (event.currentTarget.open) setHasMounted(true)
+      }}
+      onClick={() => {
+        // Some engines toggle `<details>` without ever firing `toggle` (older Safari):
+        // mount on the click itself whenever the details ends up open.
+        window.setTimeout(() => {
+          if (detailsRef.current?.open) setHasMounted(true)
+        }, 0)
+      }}
+      className={clsx('not-prose my-4 border px-4', surfaceCallout)}
+    >
       <summary className="cursor-pointer py-3 text-start font-semibold text-[var(--text)]">{title}</summary>
-      <div className="pb-4 text-start text-sm leading-7 text-[var(--text-muted)]">{children}</div>
+      <div className="pb-4 text-start text-sm leading-7 text-[var(--text-muted)]">{hasMounted ? children : null}</div>
     </details>
   )
 }

@@ -9,6 +9,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { RichTextEditor } from '../../src/editor/ui/RichTextEditor.tsx'
 import { parseMarkdownFile } from '../../src/lib/editorDoc.ts'
+import { revealUnmountedLazy } from '../../src/lib/lazyMount.ts'
 
 /**
  * Real article bodies open in the writing shell: nothing in them may stay visible as Markdown/HTML/LaTeX source, and
@@ -74,6 +75,14 @@ async function checkRoot(label: string, directory: string) {
   for (const file of await markdownFiles(directory)) {
     const parsed = parseMarkdownFile(await readFile(file, 'utf8'))
     const view = await mount(parsed.body)
+    // Accordion/spoiler panels mount lazily on first open (src/lib/lazyMount.ts), including in the
+    // editor's block previews: mount them the way a deep link does (still closed) layer by layer,
+    // so the text comparison below sees the full body and still catches anything truly dropped.
+    for (let depth = 0; depth < 10 && view.querySelector('[data-lazy-unmounted]'); depth++) {
+      await act(async () => {
+        revealUnmountedLazy(view)
+      })
+    }
     // MathLive renders its own canvas/keyboard markup; jsdom has no MathLive, so formula internals are excluded here
     // (the browser scenarios check that formulas display and are editable). Formulas inside special blocks (accordions,
     // alerts, ...) are rendered by the public renderer for the same reason, so their jsdom fallback (.md-formula) is
