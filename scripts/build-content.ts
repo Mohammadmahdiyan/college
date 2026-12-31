@@ -189,7 +189,12 @@ async function collectMediaFiles(directory: string): Promise<MediaFile[]> {
     for (const entry of entries) {
       const entryPath = path.join(currentDirectory, entry.name)
       if (entry.isDirectory()) {
-        await walk(entryPath)
+        // A nested article (a subfolder with its own index.md — e.g. one topic folder of a course
+        // hub) carries its own media; never claim its files as this article's.
+        const hasOwnIndex = await readdir(entryPath)
+          .then((names) => names.includes('index.md'))
+          .catch(() => false)
+        if (!hasOwnIndex) await walk(entryPath)
         continue
       }
 
@@ -371,6 +376,7 @@ async function prepareArticle(
     ...(blog.lang ? { lang: blog.lang } : {}),
     ...(blog.dir ? { dir: blog.dir } : {}),
     ...(blog.adult === true ? { adult: true } : {}),
+    ...(blog.ai === true ? { ai: true } : {}),
     // Only `publishBlog` marks an article as published (old, new, test and unregistered articles alike).
     // Test folders (`_…`) are fixtures: they never carry the «not finished yet» notice.
     ...(registered?.published === true || isTestFolder(slug) ? {} : { incomplete: true }),

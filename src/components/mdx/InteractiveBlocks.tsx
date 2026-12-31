@@ -33,7 +33,9 @@ interface FaqEntry {
   acceptedAnswer: { '@type': string; text: string }
 }
 
-function nodeText(node: ReactNode): string {
+/** The plain text of a rendered node tree (formulas keep their LaTeX source as text). */
+// eslint-disable-next-line react-refresh/only-export-components -- nodeText is also used by MarkdownRenderer for `ai: true` articles
+export function nodeText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   if (Array.isArray(node)) return node.map(nodeText).join(' ')
   if (isValidElement<{ children?: ReactNode; alt?: string }>(node)) {

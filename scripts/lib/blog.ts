@@ -268,6 +268,8 @@ export interface ParsedBlog {
   dir?: 'ltr' | 'rtl'
   /** Whether the article requires an 18+ confirmation gate. */
   adult?: boolean
+  /** Show the per-article AI buttons (continue learning / summarize this topic) under the body. */
+  ai?: boolean
   /** `show: false` hides the article from the online site (default: true). */
   show?: boolean
   /** Frontmatter keys that this engine no longer reads (e.g. `draft`, `style`, `title`, `date`). */
@@ -288,6 +290,7 @@ const knownKeys = new Set([
   'dir',
   'adult',
   'show',
+  'ai',
   ...SOURCE_KEYS,
 ])
 
@@ -338,6 +341,9 @@ export function parseBlog(source: string, label: string): ParsedBlog {
   if (data.adult !== undefined && typeof data.adult !== 'boolean') {
     throw new Error(`${label}: "adult" must be true or false`)
   }
+  if (data.ai !== undefined && typeof data.ai !== 'boolean') {
+    throw new Error(`${label}: "ai" must be true or false`)
+  }
   if (data.show !== undefined && typeof data.show !== 'boolean') {
     throw new Error(`${label}: "show" must be true or false`)
   }
@@ -374,6 +380,7 @@ export function parseBlog(source: string, label: string): ParsedBlog {
     ...optional('lang', validateLang(data.lang, label)),
     ...optional('dir', validateDir(data.dir, label)),
     ...(data.adult === true ? { adult: true } : {}),
+    ...(data.ai === true ? { ai: true } : {}),
     // `show` is true unless the article says `show: false`.
     ...(data.show === false ? { show: false } : {}),
     ignoredKeys: Object.keys(data).filter((key) => !knownKeys.has(key)),

@@ -22,6 +22,7 @@ import { IncompleteNotice } from '../components/IncompleteNotice'
 import { TelegramCopy } from '../components/TelegramCopy'
 import { SelectionCopyMenu } from '../components/SelectionCopyMenu'
 import { SummaryButton } from '../components/SummaryButton'
+import { AiSectionButtons } from '../components/AiSectionButtons'
 import { BlockSelection } from '../components/BlockSelection'
 import { HiddenArticlePage } from './HiddenArticlePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -170,6 +171,8 @@ export function ArticlePage({
   const [bodyState, setBodyState] = useState<{ key: string; markdown?: string; error?: boolean } | null>(null)
   // The page (by its body key) whose blocks are being ticked for copying; null when the selection mode is off.
   const [selectingFor, setSelectingFor] = useState<string | null>(null)
+  // Plain text of the rendered body, reported by MarkdownRenderer for `ai: true` articles.
+  const [aiText, setAiText] = useState('')
   const markdown = bodyState?.key === bodyKey ? (bodyState.markdown ?? null) : null
   const bodyError =
     (bodyState?.key === bodyKey && bodyState.error === true) ||
@@ -491,8 +494,17 @@ export function ArticlePage({
                 <div className="h-4 w-5/6 animate-pulse rounded-[var(--radius-sm)] bg-[var(--surface-strong)]" />
               </div>
             )}
-            {markdown !== null && <MarkdownRenderer markdown={markdown} className="[&_h2]:scroll-mt-24" />}
+            {markdown !== null && (
+              <MarkdownRenderer
+                markdown={markdown}
+                className="[&_h2]:scroll-mt-24"
+                onTextReady={article.ai ? setAiText : undefined}
+              />
+            )}
           </div>
+
+          {/* `ai: true` frontmatter: the continue/summarize pair under the whole article (its topic). */}
+          {article.ai && pageNumber === undefined && aiText && <AiSectionButtons title={article.title} text={aiText} />}
 
           {markdown !== null && (
             <TelegramCopy markdown={markdown} bodyRef={bodyRef} pageUrl={pageUrl} onSelectMode={() => setSelectingFor(bodyKey)} />

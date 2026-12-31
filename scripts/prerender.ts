@@ -153,7 +153,11 @@ async function main(): Promise<void> {
       const segments = article.slug.split('/')
       for (let index = 1; index < segments.length; index += 1) listingPaths.add(segments.slice(0, index).join('/'))
     }
+    const articleSlugs = new Set(articles.map((article) => article.slug))
     for (const slug of listingPaths) {
+      // A folder that is itself an article (a course hub holding nested topic articles) keeps its
+      // article page: the app resolves the exact address to the article, never to the listing.
+      if (articleSlugs.has(slug)) continue
       const folderName = slug.split('/').at(-1)!.split(/[-_]+/).join(' ')
       const description = `محتوای دستهٔ ${folderName}`
       const title = `${folderName} | ${siteConfig.siteName}`

@@ -42,6 +42,8 @@ export interface ArticleMeta {
   dir?: 'ltr' | 'rtl'
   /** Whether the article requires an 18+ confirmation gate. */
   adult?: boolean
+  /** Frontmatter `ai: true`: show the continue/summarize AI buttons under the article body. */
+  ai?: boolean
   /** true until the author runs `npm run publishBlog -- <name>`; the page then ends with a «not finished» notice. */
   incomplete?: boolean
   /** Frontmatter `sources:` : shown at the end of the article. */
