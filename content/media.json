@@ -7,13 +7,197 @@
     "name": "ریاضیات پایه (پیش‌نیاز دانشگاهی)",
     "route": "/media/sem1/basicMath"
   },
-  "sem1/basicMath/Intro": {
+  "sem1/basicMath/intro": {
     "date": "2026-12-21",
     "updated": "2026-12-28",
     "completed": true,
     "published": true,
     "name": "مقدمه‌ای بر ریاضیات",
-    "route": "/media/sem1/basicMath/Intro"
+    "route": "/media/sem1/basicMath/intro"
+  },
+  "sem1/basicMath/intro/unknown-variable": {
+    "date": "2026-12-22",
+    "updated": "2026-12-22",
+    "completed": true,
+    "published": true,
+    "name": "۶. مفهوم مجهول و متغیر",
+    "route": "/media/sem1/basicMath/intro/unknown-variable"
+  },
+  "sem1/basicMath/intro/number-line": {
+    "date": "2026-12-23",
+    "updated": "2026-12-23",
+    "completed": true,
+    "published": true,
+    "name": "۷. محور اعداد",
+    "route": "/media/sem1/basicMath/intro/number-line"
+  },
+  "sem1/basicMath/intro/comparing-numbers": {
+    "date": "2026-12-24",
+    "updated": "2026-12-24",
+    "completed": true,
+    "published": true,
+    "name": "۸. مقایسه و مرتب‌سازی اعداد",
+    "route": "/media/sem1/basicMath/intro/comparing-numbers"
+  },
+  "sem1/basicMath/intro/natural-numbers": {
+    "date": "2026-12-25",
+    "updated": "2026-12-25",
+    "completed": true,
+    "published": true,
+    "name": "۹. اعداد طبیعی",
+    "route": "/media/sem1/basicMath/intro/natural-numbers"
+  },
+  "sem1/basicMath/intro/integers": {
+    "date": "2026-12-26",
+    "updated": "2026-12-26",
+    "completed": true,
+    "published": true,
+    "name": "۱۰. اعداد صحیح",
+    "route": "/media/sem1/basicMath/intro/integers"
+  },
+  "sem1/basicMath/intro/multiplication-division": {
+    "date": "2026-12-27",
+    "updated": "2026-12-27",
+    "completed": true,
+    "published": true,
+    "name": "۱۲. ضرب و تقسیم",
+    "route": "/media/sem1/basicMath/intro/multiplication-division"
+  },
+  "sem1/basicMath/intro/order-of-operations": {
+    "date": "2026-12-28",
+    "updated": "2026-12-28",
+    "completed": true,
+    "published": true,
+    "name": "۱۳. ترتیب انجام عملیات",
+    "route": "/media/sem1/basicMath/intro/order-of-operations"
+  },
+  "sem1/basicMath/intro/parentheses-expressions": {
+    "date": "2026-12-29",
+    "updated": "2026-12-29",
+    "completed": true,
+    "published": true,
+    "name": "۱۴. پرانتز و عبارت‌های عددی",
+    "route": "/media/sem1/basicMath/intro/parentheses-expressions"
+  },
+  "sem1/basicMath/intro/divisibility": {
+    "date": "2026-12-30",
+    "updated": "2026-12-30",
+    "completed": true,
+    "published": true,
+    "name": "۱۵. بخش‌پذیری",
+    "route": "/media/sem1/basicMath/intro/divisibility"
+  },
+  "sem1/basicMath/intro/multiples-divisors": {
+    "date": "2026-12-31",
+    "updated": "2026-12-31",
+    "completed": true,
+    "published": true,
+    "name": "۱۶. مضرب و مقسوم‌علیه",
+    "route": "/media/sem1/basicMath/intro/multiples-divisors"
+  },
+  "sem1/basicMath/intro/prime-composite": {
+    "date": "2027-01-01",
+    "updated": "2027-01-01",
+    "completed": true,
+    "published": true,
+    "name": "۱۷. اعداد اول و مرکب",
+    "route": "/media/sem1/basicMath/intro/prime-composite"
+  },
+  "sem1/basicMath/intro/gcd-lcm": {
+    "date": "2027-01-02",
+    "updated": "2027-01-02",
+    "completed": true,
+    "published": true,
+    "name": "۱۸. ب.م.م و ک.م.م",
+    "route": "/media/sem1/basicMath/intro/gcd-lcm"
+  },
+  "sem1/basicMath/intro/fraction-concept": {
+    "date": "2027-01-03",
+    "updated": "2027-01-03",
+    "completed": true,
+    "published": true,
+    "name": "۱۹. مفهوم کسر",
+    "route": "/media/sem1/basicMath/intro/fraction-concept"
+  },
+  "sem1/basicMath/intro/numerator-denominator": {
+    "date": "2027-01-04",
+    "updated": "2027-01-04",
+    "completed": true,
+    "published": true,
+    "name": "۲۰. صورت و مخرج کسر",
+    "route": "/media/sem1/basicMath/intro/numerator-denominator"
+  },
+  "sem1/basicMath/intro/equivalent-fractions": {
+    "date": "2027-01-05",
+    "updated": "2027-01-05",
+    "completed": true,
+    "published": true,
+    "name": "۲۱. کسرهای مساوی",
+    "route": "/media/sem1/basicMath/intro/equivalent-fractions"
+  },
+  "sem1/basicMath/intro/simplifying-fractions": {
+    "date": "2027-01-06",
+    "updated": "2027-01-06",
+    "completed": true,
+    "published": true,
+    "name": "۲۲. ساده‌کردن کسر",
+    "route": "/media/sem1/basicMath/intro/simplifying-fractions"
+  },
+  "sem1/basicMath/intro/comparing-fractions": {
+    "date": "2027-01-07",
+    "updated": "2027-01-07",
+    "completed": true,
+    "published": true,
+    "name": "۲۳. مقایسه کسرها",
+    "route": "/media/sem1/basicMath/intro/comparing-fractions"
+  },
+  "sem1/basicMath/intro/adding-subtracting-fractions": {
+    "date": "2027-01-08",
+    "updated": "2027-01-08",
+    "completed": true,
+    "published": true,
+    "name": "۲۴. جمع و تفریق کسر",
+    "route": "/media/sem1/basicMath/intro/adding-subtracting-fractions"
+  },
+  "sem1/basicMath/intro/multiplying-dividing-fractions": {
+    "date": "2027-01-09",
+    "updated": "2027-01-09",
+    "completed": true,
+    "published": true,
+    "name": "۲۵. ضرب و تقسیم کسر",
+    "route": "/media/sem1/basicMath/intro/multiplying-dividing-fractions"
+  },
+  "sem1/basicMath/intro/decimals": {
+    "date": "2027-01-10",
+    "updated": "2027-01-10",
+    "completed": true,
+    "published": true,
+    "name": "۲۶. اعداد اعشاری",
+    "route": "/media/sem1/basicMath/intro/decimals"
+  },
+  "sem1/basicMath/intro/decimal-operations": {
+    "date": "2027-01-11",
+    "updated": "2027-01-11",
+    "completed": true,
+    "published": true,
+    "name": "۲۷. عملیات اعداد اعشاری",
+    "route": "/media/sem1/basicMath/intro/decimal-operations"
+  },
+  "sem1/basicMath/intro/fraction-decimal-conversion": {
+    "date": "2027-01-12",
+    "updated": "2027-01-12",
+    "completed": true,
+    "published": true,
+    "name": "۲۸. تبدیل کسر به اعشار و برعکس",
+    "route": "/media/sem1/basicMath/intro/fraction-decimal-conversion"
+  },
+  "sem1/basicMath/intro/ratio": {
+    "date": "2027-01-13",
+    "updated": "2027-01-13",
+    "completed": true,
+    "published": true,
+    "name": "۲۹. نسبت",
+    "route": "/media/sem1/basicMath/intro/ratio"
   },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",

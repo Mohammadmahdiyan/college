@@ -111,7 +111,7 @@ async function checkRoot(label: string, directory: string) {
 }
 
 describe('real article bodies in the editor', () => {
-  // The basicMath/Intro article tripled in size (package 2); mounting every repository article in jsdom needs more than 5s.
+  // The basicMath/intro course grew to 24 articles; mounting every repository article in jsdom needs more than 5s.
   it('opens every article of this repository without showing source or losing text', async () => {
     await checkRoot('content', path.resolve('content'))
   }, 60_000)

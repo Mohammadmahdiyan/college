@@ -4,5 +4,12 @@
   "searchLabel": "عنوان را جست‌وجو کنید؛ برای متن: محتوا::عبارت",
   "listHeading": "",
   "emptyMessage": "",
-  "folders": []
+  "folders": [
+    {
+      "slug": "intro",
+      "title": "",
+      "caption": "",
+      "image": ""
+    }
+  ]
 }

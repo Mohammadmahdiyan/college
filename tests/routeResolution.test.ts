@@ -152,11 +152,16 @@ describe('resolveRoute', () => {
   it('redirects the moved mathIntro address to the canonical article path', () => {
     expect(resolveRoute('/media/sem1/mathIntro', collections)).toEqual({
       kind: 'redirect',
-      to: '/media/sem1/basicMath/Intro',
+      to: '/media/sem1/basicMath/intro',
     })
     expect(resolveRoute('/media/sem1/mathIntro/', collections)).toEqual({
       kind: 'redirect',
-      to: '/media/sem1/basicMath/Intro',
+      to: '/media/sem1/basicMath/intro',
+    })
+    // The old single-article address now lands on the course hub that replaced it.
+    expect(resolveRoute('/media/sem1/basicMath/Intro', collections)).toEqual({
+      kind: 'redirect',
+      to: '/media/sem1/basicMath/intro',
     })
   })
 })
