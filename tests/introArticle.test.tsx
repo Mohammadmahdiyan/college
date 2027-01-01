@@ -52,6 +52,12 @@ const TOPIC_SLUGS = [
   'percent-of-number',
   'percent-increase-decrease',
   'power-concept',
+  'base-exponent',
+  'squares-cubes',
+  'exponent-laws',
+  'square-root-concept',
+  'perfect-squares',
+  'square-cube-roots',
 ] as const
 
 const HUB_FILE = 'content/sem1/basicMath/intro/index.md'
@@ -1231,6 +1237,192 @@ describe('basicMath/intro course articles', () => {
     expect(trap.dataset.status).toBe('wrong')
     expect(optionsOf(trap)[1].dataset.state).toBe('wrong')
     expect(optionsOf(trap)[0].dataset.state).toBe('correct')
+  })
+
+it('renders topic 36 (پایه و نما) with a working 12-question quiz', async () => {
+    await renderTopic('base-exponent')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the second option («۶ و ۴»); the trap (index 2, 4^2) wrong-picks «۸».
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[2]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[1].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 37 (توان دوم و سوم) with a working 12-question quiz', async () => {
+    await renderTopic('squares-cubes')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the second option («۳۶»); the trap (index 1, 2^3) wrong-picks «۴».
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[1]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[2].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 38 (قوانین ابتدایی توان) with a working 12-question quiz', async () => {
+    await renderTopic('exponent-laws')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the second option (2^7); the trap (index 4, 2^3+2^2) wrong-picks «۳۲» (the «add exponents» trap).
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[4]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[1].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 39 (مفهوم جذر) with a working 12-question quiz', async () => {
+    await renderTopic('square-root-concept')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the second option («۵»); the trap (index 1, √36) wrong-picks «۱۸» (the «divide by two» trap).
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[1]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[2].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 40 (مربع کامل) with a working 12-question quiz', async () => {
+    await renderTopic('perfect-squares')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the third option («۱۲۱»); the trap (index 4, neighbours of 50) wrong-picks «بین ۳۶ و ۴۹».
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[2])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[4]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[2].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 41 (ریشه دوم و سوم) with a working 12-question quiz', async () => {
+    await renderTopic('square-cube-roots')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; this article carries no figures.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+
+    // Definition question (local index 0): correct pick is the second option («۳»); the trap (index 3, √−25) wrong-picks «−۵».
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('correct')
+    expect(definition.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    const trap = mcqQuestions()[3]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[3].dataset.state).toBe('correct')
   })
 
   it('renders the two AI section buttons shown under an ai:true topic article', async () => {

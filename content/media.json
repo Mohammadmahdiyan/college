@@ -247,6 +247,54 @@
     "name": "۳۵. مفهوم توان",
     "route": "/media/sem1/basicMath/intro/power-concept"
   },
+  "sem1/basicMath/intro/base-exponent": {
+    "date": "2027-01-20",
+    "updated": "2027-01-20",
+    "completed": true,
+    "published": true,
+    "name": "۳۶. پایه و نما",
+    "route": "/media/sem1/basicMath/intro/base-exponent"
+  },
+  "sem1/basicMath/intro/squares-cubes": {
+    "date": "2027-01-21",
+    "updated": "2027-01-21",
+    "completed": true,
+    "published": true,
+    "name": "۳۷. توان دوم و سوم",
+    "route": "/media/sem1/basicMath/intro/squares-cubes"
+  },
+  "sem1/basicMath/intro/exponent-laws": {
+    "date": "2027-01-22",
+    "updated": "2027-01-22",
+    "completed": true,
+    "published": true,
+    "name": "۳۸. قوانین ابتدایی توان",
+    "route": "/media/sem1/basicMath/intro/exponent-laws"
+  },
+  "sem1/basicMath/intro/square-root-concept": {
+    "date": "2027-01-23",
+    "updated": "2027-01-23",
+    "completed": true,
+    "published": true,
+    "name": "۳۹. مفهوم جذر",
+    "route": "/media/sem1/basicMath/intro/square-root-concept"
+  },
+  "sem1/basicMath/intro/perfect-squares": {
+    "date": "2027-01-24",
+    "updated": "2027-01-24",
+    "completed": true,
+    "published": true,
+    "name": "۴۰. مربع کامل",
+    "route": "/media/sem1/basicMath/intro/perfect-squares"
+  },
+  "sem1/basicMath/intro/square-cube-roots": {
+    "date": "2027-01-25",
+    "updated": "2027-01-25",
+    "completed": true,
+    "published": true,
+    "name": "۴۱. ریشه دوم و سوم",
+    "route": "/media/sem1/basicMath/intro/square-cube-roots"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",
