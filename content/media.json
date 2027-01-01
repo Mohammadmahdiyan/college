@@ -207,6 +207,14 @@
     "name": "۳۰. تناسب",
     "route": "/media/sem1/basicMath/intro/proportion"
   },
+  "sem1/basicMath/intro/proportion-problems": {
+    "date": "2027-01-15",
+    "updated": "2027-01-15",
+    "completed": true,
+    "published": true,
+    "name": "۳۱. حل مسائل تناسب",
+    "route": "/media/sem1/basicMath/intro/proportion-problems"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

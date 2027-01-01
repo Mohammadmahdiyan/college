@@ -1364,4 +1364,4 @@ $6.5\times20000=130000$ سانتی‌متر واقعی است؛ یعنی $1300$ 
 
 :::
 
-مبحث قبلی: [۲۹. نسبت](/media/sem1/basicMath/intro/ratio) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۲۹. نسبت](/media/sem1/basicMath/intro/ratio) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۱. حل مسائل تناسب](/media/sem1/basicMath/intro/proportion-problems)
