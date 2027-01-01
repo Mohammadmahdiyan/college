@@ -1657,4 +1657,4 @@ $540\div1.20=450$. گزینهٔ ۶۴۸ از ضرب‌کردن در ۱٫۲۰ به
 :::
 :::
 
-مبحث قبلی: [۳۳. محاسبه درصد یک عدد](/media/sem1/basicMath/intro/percent-of-number) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۳۳. محاسبه درصد یک عدد](/media/sem1/basicMath/intro/percent-of-number) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۵. مفهوم توان](/media/sem1/basicMath/intro/power-concept)
