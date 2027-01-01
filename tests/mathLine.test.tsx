@@ -77,6 +77,38 @@ describe('applyMathLineCentering', () => {
   })
 })
 
+describe('applyMathLineCentering inside quizzes', () => {
+  it('never marks quiz prompts, options or explanations, whatever they contain', () => {
+    const holder = document.createElement('div')
+    holder.innerHTML = [
+      `<p>${F('x+3=8')}</p>`,
+      '<div data-mcq-question>',
+      `<div class="mcq-prompt"><p>${F('x+3=8')}</p></div>`,
+      '<div role="radiogroup">',
+      `<button data-mcq-option><span>۱</span><span><p>${F('x+3=8')}</p></span></button>`,
+      `<button data-mcq-option><span>۲</span><span><p>فقط متن فارسی</p></span></button>`,
+      `<button data-mcq-option><span>۳</span><span><p>گزینهٔ ${F('y')} همراه متن</p></span></button>`,
+      `<button data-mcq-option><span>4</span><span><p>English option ${F('z=5')}</p></span></button>`,
+      '</div>',
+      `<div class="mcq-explanation"><p>توضیح با ${F('x')}</p></div>`,
+      '</div>',
+      '<section class="quiz-block">',
+      `<div class="quiz-question-prompt"><p>${F('2+5=7')}</p></div>`,
+      `<p>راهنمایی: ${F('x')}</p>`,
+      '</section>',
+    ].join('')
+    // The classifier alone would centre these; the quiz exclusion must win.
+    const formulaOnly = holder.querySelector('button[data-mcq-option] p')!
+    expect(isStandaloneMathLine(formulaOnly)).toBe(true)
+
+    applyMathLineCentering(holder)
+    expect(holder.querySelectorAll('[data-mcq-question] .md-math-line')).toHaveLength(0)
+    expect(holder.querySelectorAll('.quiz-block .md-math-line')).toHaveLength(0)
+    expect(holder.querySelectorAll('.md-math-line')).toHaveLength(1)
+    expect([...holder.querySelectorAll('.md-math-line')][0].querySelector('[data-latex]')?.getAttribute('data-latex')).toBe('x+3=8')
+  })
+})
+
 let container: HTMLDivElement
 let root: Root
 
@@ -135,5 +167,45 @@ describe('MarkdownRenderer standalone math lines', () => {
     const centredCells = [...container.querySelectorAll('td.md-math-line')]
     expect(centredCells).toHaveLength(1)
     expect(centredCells[0].querySelector('[data-latex]')?.getAttribute('data-latex')).toBe('2 + 5 = 7')
+  })
+})
+
+describe('MarkdownRenderer quizzes keep start alignment', () => {
+  it('does not centre mcquiz options or explanations, but still centres educational lines', { timeout: 60000 }, async () => {
+    await render(
+      [
+        '$x + 3 = 8$',
+        '',
+        '::::mcquiz{title="آزمون نمونه"}',
+        '',
+        ':::mcq{topic="موضوع نمونه"}',
+        'حاصل $x+3=8$ چیست؟',
+        ':::option{correct}',
+        '$x + 3 = 8$',
+        ':::',
+        ':::option',
+        'فقط متن فارسی است',
+        ':::',
+        ':::option',
+        'گزینهٔ $y$ همراه متن',
+        ':::',
+        ':::option',
+        'English option $z = 5$',
+        ':::',
+        ':::explain',
+        'توضیح کوتاه با $x$',
+        ':::',
+        ':::',
+        '',
+        '::::',
+      ].join('\n'),
+    )
+
+    await vi.waitFor(() => expect(container.querySelectorAll('[data-mcq-option]').length).toBe(4), { timeout: 30000 })
+    expect(container.querySelectorAll('[data-mcq-question] .md-math-line')).toHaveLength(0)
+    const educational = [...container.querySelectorAll('p')].find(
+      (p) => p.querySelector('[data-latex="x + 3 = 8"]') && !p.closest('[data-mcq-question]'),
+    )
+    expect(educational?.classList.contains('md-math-line')).toBe(true)
   })
 })
