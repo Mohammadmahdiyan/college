@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react'
 import { MathJax, MathJaxBaseContext } from 'better-react-mathjax'
 import { clsx } from 'clsx'
+import { splitEdgeOperators } from './edgeOperators'
 
 /**
  * The one formula renderer of the project.
@@ -26,22 +27,27 @@ export function Formula({
   className?: string
 }) {
   const context = useContext(MathJaxBaseContext)
-  const source = display ? `\\[${latex}\\]` : `\\(${latex}\\)`
+  const parts = display ? { lead: '', core: latex, trail: '' } : splitEdgeOperators(latex)
+  const source = display ? `\\[${latex}\\]` : `\\(${parts.core}\\)`
   return (
-    <span
-      className={clsx('md-formula', display ? 'md-formula-display' : 'md-formula-inline', className)}
-      dir="ltr"
-      data-latex={latex}
-      data-math={display ? 'block' : 'inline'}
-    >
-      {context ? (
-        <MathJax inline={!display} dynamic hideUntilTypeset="first">
-          {source}
-        </MathJax>
-      ) : (
-        <TypesetWithPageMathJax source={source} display={display} />
-      )}
-    </span>
+    <>
+      {parts.lead ? <span className="md-formula-edge-op">{` ${parts.lead} `}</span> : null}
+      <span
+        className={clsx('md-formula', display ? 'md-formula-display' : 'md-formula-inline', className)}
+        dir="ltr"
+        data-latex={latex}
+        data-math={display ? 'block' : 'inline'}
+      >
+        {context ? (
+          <MathJax inline={!display} dynamic hideUntilTypeset="first">
+            {source}
+          </MathJax>
+        ) : (
+          <TypesetWithPageMathJax source={source} display={display} />
+        )}
+      </span>
+      {parts.trail ? <span className="md-formula-edge-op">{` ${parts.trail} `}</span> : null}
+    </>
   )
 }
 
