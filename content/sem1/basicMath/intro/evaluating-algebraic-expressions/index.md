@@ -401,4 +401,4 @@ $15000$ تومان
 
 ::::
 
-مبحث قبلی: [۷۳. جای‌گذاری عدد در عبارت جبری](/media/sem1/basicMath/intro/substituting-numbers) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۷۳. جای‌گذاری عدد در عبارت جبری](/media/sem1/basicMath/intro/substituting-numbers) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۷۵. مفهوم تساوی](/media/sem1/basicMath/intro/equality-concept)

@@ -559,6 +559,70 @@
     "name": "۷۴. محاسبه مقدار عددی عبارت",
     "route": "/media/sem1/basicMath/intro/evaluating-algebraic-expressions"
   },
+  "sem1/basicMath/intro/equality-concept": {
+    "date": "2027-02-28",
+    "updated": "2027-02-28",
+    "completed": true,
+    "published": true,
+    "name": "۷۵. مفهوم تساوی",
+    "route": "/media/sem1/basicMath/intro/equality-concept"
+  },
+  "sem1/basicMath/intro/equation-concept": {
+    "date": "2027-03-01",
+    "updated": "2027-03-01",
+    "completed": true,
+    "published": true,
+    "name": "۷۶. مفهوم معادله",
+    "route": "/media/sem1/basicMath/intro/equation-concept"
+  },
+  "sem1/basicMath/intro/unknown-concept": {
+    "date": "2027-03-02",
+    "updated": "2027-03-02",
+    "completed": true,
+    "published": true,
+    "name": "۷۷. مفهوم مجهول",
+    "route": "/media/sem1/basicMath/intro/unknown-concept"
+  },
+  "sem1/basicMath/intro/solving-one-unknown-equations": {
+    "date": "2027-03-03",
+    "updated": "2027-03-03",
+    "completed": true,
+    "published": true,
+    "name": "۷۸. حل معادله یک‌مجهولی",
+    "route": "/media/sem1/basicMath/intro/solving-one-unknown-equations"
+  },
+  "sem1/basicMath/intro/multi-step-equations": {
+    "date": "2027-03-04",
+    "updated": "2027-03-04",
+    "completed": true,
+    "published": true,
+    "name": "۷۹. معادلات چندمرحله‌ای",
+    "route": "/media/sem1/basicMath/intro/multi-step-equations"
+  },
+  "sem1/basicMath/intro/equations-with-parentheses": {
+    "date": "2027-03-05",
+    "updated": "2027-03-05",
+    "completed": true,
+    "published": true,
+    "name": "۸۰. معادلات دارای پرانتز",
+    "route": "/media/sem1/basicMath/intro/equations-with-parentheses"
+  },
+  "sem1/basicMath/intro/equations-with-fractions": {
+    "date": "2027-03-06",
+    "updated": "2027-03-06",
+    "completed": true,
+    "published": true,
+    "name": "۸۱. معادلات دارای کسر",
+    "route": "/media/sem1/basicMath/intro/equations-with-fractions"
+  },
+  "sem1/basicMath/intro/checking-equation-solutions": {
+    "date": "2027-03-07",
+    "updated": "2027-03-07",
+    "completed": true,
+    "published": true,
+    "name": "۸۲. بررسی جواب معادله",
+    "route": "/media/sem1/basicMath/intro/checking-equation-solutions"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",
