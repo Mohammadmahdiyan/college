@@ -375,6 +375,38 @@
     "name": "۵۱. حجم اجسام ساده",
     "route": "/media/sem1/basicMath/intro/simple-volume"
   },
+  "sem1/basicMath/intro/data-information": {
+    "date": "2027-02-05",
+    "updated": "2027-02-05",
+    "completed": true,
+    "published": true,
+    "name": "۵۲. داده و اطلاعات",
+    "route": "/media/sem1/basicMath/intro/data-information"
+  },
+  "sem1/basicMath/intro/statistical-table": {
+    "date": "2027-02-06",
+    "updated": "2027-02-06",
+    "completed": true,
+    "published": true,
+    "name": "۵۳. جدول آماری",
+    "route": "/media/sem1/basicMath/intro/statistical-table"
+  },
+  "sem1/basicMath/intro/charts": {
+    "date": "2027-02-07",
+    "updated": "2027-02-07",
+    "completed": true,
+    "published": true,
+    "name": "۵۴. نمودار",
+    "route": "/media/sem1/basicMath/intro/charts"
+  },
+  "sem1/basicMath/intro/mean": {
+    "date": "2027-02-08",
+    "updated": "2027-02-08",
+    "completed": true,
+    "published": true,
+    "name": "۵۵. میانگین",
+    "route": "/media/sem1/basicMath/intro/mean"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

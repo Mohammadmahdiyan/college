@@ -515,4 +515,4 @@ $$V=A\times h$$
 
 ::::
 
-مبحث قبلی: [۵۰. محیط و مساحت](/media/sem1/basicMath/intro/perimeter-area) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۵۰. محیط و مساحت](/media/sem1/basicMath/intro/perimeter-area) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۵۲. داده و اطلاعات](/media/sem1/basicMath/intro/data-information)
