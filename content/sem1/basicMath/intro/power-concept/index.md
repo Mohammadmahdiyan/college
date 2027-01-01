@@ -1933,4 +1933,4 @@ $100\times2\times2\times2=100\times2^3=800$. گزینهٔ ۳۰۰ از جمع‌�
 :::
 :::
 
-مبحث قبلی: [۳۴. افزایش و کاهش درصدی](/media/sem1/basicMath/intro/percent-increase-decrease) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۳۴. افزایش و کاهش درصدی](/media/sem1/basicMath/intro/percent-increase-decrease) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۶. پایه و نما](/media/sem1/basicMath/intro/base-exponent)
