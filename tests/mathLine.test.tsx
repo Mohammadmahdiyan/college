@@ -71,9 +71,10 @@ describe('applyMathLineCentering', () => {
     ].join('')
     applyMathLineCentering(holder)
     const marked = [...holder.querySelectorAll('.md-math-line')]
-    expect(marked).toHaveLength(2)
+    expect(marked).toHaveLength(1)
     expect(marked[0].tagName).toBe('P')
-    expect(marked[1].tagName).toBe('TD')
+    // Table cells are never centred, even when they hold only a formula.
+    expect(holder.querySelectorAll('table .md-math-line')).toHaveLength(0)
   })
 })
 
@@ -106,6 +107,32 @@ describe('applyMathLineCentering inside quizzes', () => {
     expect(holder.querySelectorAll('.quiz-block .md-math-line')).toHaveLength(0)
     expect(holder.querySelectorAll('.md-math-line')).toHaveLength(1)
     expect([...holder.querySelectorAll('.md-math-line')][0].querySelector('[data-latex]')?.getAttribute('data-latex')).toBe('x+3=8')
+  })
+})
+
+describe('applyMathLineCentering inside tables and chat', () => {
+  it('never marks table headers, cells or their inner paragraphs', () => {
+    const holder = document.createElement('div')
+    holder.innerHTML = [
+      `<p>${F('x+3=8')}</p>`,
+      '<table><thead><tr>',
+      `<th>${F('sign')}</th><th>علامت عدد</th>`,
+      '</tr></thead><tbody><tr>',
+      `<td>منفی (${F('-')}</td>`,
+      `<td>${F('2+5=7')}</td>`,
+      `<td><p>${F('x')}</p>سه خانه چپِ صفر است</td>`,
+      `<td>English ${F('z=5')}</td>`,
+      '</tr></tbody></table>',
+      `<div class="md-chat"><div class="md-chat-bubble"><div class="md-chat-text"><p>${F('x=5')}</p></div></div></div>`,
+    ].join('')
+    // The classifier alone would centre these cells; the exclusion must win.
+    const signCell = [...holder.querySelectorAll('td')][0]
+    expect(isStandaloneMathLine(signCell)).toBe(true)
+
+    applyMathLineCentering(holder)
+    expect(holder.querySelectorAll('table .md-math-line')).toHaveLength(0)
+    expect(holder.querySelectorAll('.md-chat .md-math-line')).toHaveLength(0)
+    expect(holder.querySelectorAll('.md-math-line')).toHaveLength(1)
   })
 })
 
@@ -164,9 +191,8 @@ describe('MarkdownRenderer standalone math lines', () => {
       expect.stringContaining('در این مثال'),
     ])
 
-    const centredCells = [...container.querySelectorAll('td.md-math-line')]
-    expect(centredCells).toHaveLength(1)
-    expect(centredCells[0].querySelector('[data-latex]')?.getAttribute('data-latex')).toBe('2 + 5 = 7')
+    // The formula-only table cell stays start-aligned like every other cell.
+    expect(container.querySelectorAll('table .md-math-line')).toHaveLength(0)
   })
 })
 
