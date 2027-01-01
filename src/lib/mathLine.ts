@@ -13,9 +13,9 @@
  *   letter or digit and at most {@link MATH_LINE_MAX_CHARS} characters,
  * - no sentence punctuation, so explanatory sentences never match.
  *
- * Quiz subtrees (`[data-mcq-question]`, `.quiz-block`) are excluded from
- * marking: quiz prompts, options and explanations always keep the quiz's
- * RTL start alignment (see {@link applyMathLineCentering}).
+ * Tables, quiz subtrees (`[data-mcq-question]`, `.quiz-block`) and chat
+ * bubbles are excluded from marking: they have their own alignment (RTL
+ * start) that must not be overridden (see {@link applyMathLineCentering}).
  */
 const BLOCK_DESCENDANT =
   'p, ul, ol, li, table, div, blockquote, pre, figure, h1, h2, h3, h4, h5, h6, hr, section, article, header, footer, video, audio, iframe'
@@ -58,16 +58,16 @@ export function isStandaloneMathLine(el: Element): boolean {
   return words.length <= MATH_LINE_MAX_WORDS
 }
 
-/** Subtrees that must never be centred: quiz questions, options and explanations. */
-const QUIZ_SUBTREE = '[data-mcq-question], .quiz-block'
+/** Subtrees that must never be centred: tables, quizzes and chat bubbles. */
+const EXCLUDED_SUBTREE = 'table, [data-mcq-question], .quiz-block, .md-chat'
 
 /** (Re)marks every standalone math line inside `root` with {@link MATH_LINE_CLASS}. */
 export function applyMathLineCentering(root: ParentNode): void {
   root.querySelectorAll(`.${MATH_LINE_CLASS}`).forEach((el) => el.classList.remove(MATH_LINE_CLASS))
   root.querySelectorAll('p, td, th, li').forEach((el) => {
-    // Quiz prompts/options/explanations keep the quiz alignment (RTL start);
-    // centring applies to educational content only.
-    if (el.closest(QUIZ_SUBTREE)) return
+    // Tables, quizzes and chat keep their own (RTL start) alignment;
+    // centring applies to plain educational content only.
+    if (el.closest(EXCLUDED_SUBTREE)) return
     if (isStandaloneMathLine(el)) el.classList.add(MATH_LINE_CLASS)
   })
 }
