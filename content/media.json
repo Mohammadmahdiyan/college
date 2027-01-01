@@ -215,6 +215,14 @@
     "name": "۳۱. حل مسائل تناسب",
     "route": "/media/sem1/basicMath/intro/proportion-problems"
   },
+  "sem1/basicMath/intro/percent": {
+    "date": "2027-01-16",
+    "updated": "2027-01-16",
+    "completed": true,
+    "published": true,
+    "name": "۳۲. درصد",
+    "route": "/media/sem1/basicMath/intro/percent"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

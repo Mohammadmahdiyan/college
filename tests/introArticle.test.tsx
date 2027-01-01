@@ -11,7 +11,7 @@ import { revealUnmountedLazy } from '../src/lib/lazyMount'
 
 /**
  * Guards the basicMath/intro course: the hub article (intro/index.md) linking the
- * 25 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 31 «حل مسائل تناسب»).
+ * 26 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 32 «درصد»).
  * Each topic article carries its own lessons, solved examples, exercises, the typed
  * fill-in quiz, the MCQ set (each question exactly 4 options, each valid) and, through
  * the `ai: true` frontmatter, the two AI section buttons shown under the article body.
@@ -48,6 +48,7 @@ const TOPIC_SLUGS = [
   'ratio',
   'proportion',
   'proportion-problems',
+  'percent',
 ] as const
 
 const HUB_FILE = 'content/sem1/basicMath/intro/index.md'
@@ -1087,6 +1088,40 @@ describe('basicMath/intro course articles', () => {
     // Inverse-trap question (local index 2): wrong pick is the direct-proportion trap «۳۷٫۵»;
     // the correct answer «۶» is the fourth option.
     const trap = mcqQuestions()[2]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[3].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 32 (درصد) with a working 21-question quiz', async () => {
+    await renderTopic('percent')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(21), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۲۱ سؤال')
+
+    // The typed fill-in quiz renders its 8 inputs; the four number lines and the
+    // three Cartesian figures (25% square, comparison bars, successive-discount bars) mount.
+    expect(container.querySelectorAll('input')).toHaveLength(8)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(4)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(3)
+
+    // Concept question (local index 0): correct pick is the second option («۴۰ قسمت از هر ۱۰۰ قسمت»).
+    const concept = mcqQuestions()[0]
+    click(optionsOf(concept)[1])
+    expect(concept.dataset.status).toBe('correct')
+    expect(concept.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    // Successive-discount trap (local index 15): wrong pick is the summed-discount trap «۷۰۰»;
+    // the correct answer «۷۲۰» is the fourth option.
+    const trap = mcqQuestions()[15]
     click(optionsOf(trap)[0])
     expect(trap.dataset.status).toBe('wrong')
     expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
