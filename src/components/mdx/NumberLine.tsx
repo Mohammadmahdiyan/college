@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { InlineMathText } from '../math/InlineMathText'
 
 /**
  * `::numberline{...}` — a precise, responsive number-line figure for math lessons.
@@ -334,7 +335,9 @@ export function NumberLineFigure(props: NumberLineFigureProps) {
         })}
       </svg>
       {props.caption && (
-        <figcaption className="mt-1 text-center text-sm text-[var(--text-secondary)]">{props.caption}</figcaption>
+        <figcaption className="mt-1 text-center text-sm text-[var(--text-secondary)]">
+          <InlineMathText text={props.caption} />
+        </figcaption>
       )}
     </figure>
   )
