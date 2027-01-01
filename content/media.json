@@ -199,6 +199,14 @@
     "name": "۲۹. نسبت",
     "route": "/media/sem1/basicMath/intro/ratio"
   },
+  "sem1/basicMath/intro/proportion": {
+    "date": "2027-01-14",
+    "updated": "2027-01-14",
+    "completed": true,
+    "published": true,
+    "name": "۳۰. تناسب",
+    "route": "/media/sem1/basicMath/intro/proportion"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

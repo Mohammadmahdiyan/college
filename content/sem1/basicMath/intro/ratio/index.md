@@ -904,4 +904,4 @@ $9:12$
 :::
 ::::
 
-مبحث قبلی: [۲۸. تبدیل کسر به اعشار و برعکس](/media/sem1/basicMath/intro/fraction-decimal-conversion) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۲۸. تبدیل کسر به اعشار و برعکس](/media/sem1/basicMath/intro/fraction-decimal-conversion) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۰. تناسب](/media/sem1/basicMath/intro/proportion)
