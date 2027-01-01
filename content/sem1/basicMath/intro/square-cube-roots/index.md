@@ -498,4 +498,4 @@ $3^3=27<30<64=4^3$؛ پس ریشهٔ سومِ ۳۰ بینِ ۳ و ۴ است و �
 
 ::::
 
-مبحث قبلی: [۴۰. مربع کامل](/media/sem1/basicMath/intro/perfect-squares) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۴۰. مربع کامل](/media/sem1/basicMath/intro/perfect-squares) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۴۲. نقطه، خط و نیم‌خط](/media/sem1/basicMath/intro/point-line-ray)

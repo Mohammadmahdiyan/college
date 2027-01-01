@@ -295,6 +295,86 @@
     "name": "۴۱. ریشه دوم و سوم",
     "route": "/media/sem1/basicMath/intro/square-cube-roots"
   },
+  "sem1/basicMath/intro/point-line-ray": {
+    "date": "2027-01-26",
+    "updated": "2027-01-26",
+    "completed": true,
+    "published": true,
+    "name": "۴۲. نقطه، خط و نیم‌خط",
+    "route": "/media/sem1/basicMath/intro/point-line-ray"
+  },
+  "sem1/basicMath/intro/line-segment": {
+    "date": "2027-01-27",
+    "updated": "2027-01-27",
+    "completed": true,
+    "published": true,
+    "name": "۴۳. پاره‌خط",
+    "route": "/media/sem1/basicMath/intro/line-segment"
+  },
+  "sem1/basicMath/intro/angle-types": {
+    "date": "2027-01-28",
+    "updated": "2027-01-28",
+    "completed": true,
+    "published": true,
+    "name": "۴۴. انواع زاویه",
+    "route": "/media/sem1/basicMath/intro/angle-types"
+  },
+  "sem1/basicMath/intro/angle-measurement": {
+    "date": "2027-01-29",
+    "updated": "2027-01-29",
+    "completed": true,
+    "published": true,
+    "name": "۴۵. اندازه‌گیری زاویه",
+    "route": "/media/sem1/basicMath/intro/angle-measurement"
+  },
+  "sem1/basicMath/intro/triangles": {
+    "date": "2027-01-30",
+    "updated": "2027-01-30",
+    "completed": true,
+    "published": true,
+    "name": "۴۶. مثلث و انواع آن",
+    "route": "/media/sem1/basicMath/intro/triangles"
+  },
+  "sem1/basicMath/intro/square-rectangle": {
+    "date": "2027-01-31",
+    "updated": "2027-01-31",
+    "completed": true,
+    "published": true,
+    "name": "۴۷. مربع و مستطیل",
+    "route": "/media/sem1/basicMath/intro/square-rectangle"
+  },
+  "sem1/basicMath/intro/polygons": {
+    "date": "2027-02-01",
+    "updated": "2027-02-01",
+    "completed": true,
+    "published": true,
+    "name": "۴۸. چندضلعی‌ها",
+    "route": "/media/sem1/basicMath/intro/polygons"
+  },
+  "sem1/basicMath/intro/circle": {
+    "date": "2027-02-02",
+    "updated": "2027-02-02",
+    "completed": true,
+    "published": true,
+    "name": "۴۹. دایره",
+    "route": "/media/sem1/basicMath/intro/circle"
+  },
+  "sem1/basicMath/intro/perimeter-area": {
+    "date": "2027-02-03",
+    "updated": "2027-02-03",
+    "completed": true,
+    "published": true,
+    "name": "۵۰. محیط و مساحت",
+    "route": "/media/sem1/basicMath/intro/perimeter-area"
+  },
+  "sem1/basicMath/intro/simple-volume": {
+    "date": "2027-02-04",
+    "updated": "2027-02-04",
+    "completed": true,
+    "published": true,
+    "name": "۵۱. حجم اجسام ساده",
+    "route": "/media/sem1/basicMath/intro/simple-volume"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",
