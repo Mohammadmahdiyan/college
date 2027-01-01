@@ -11,7 +11,7 @@ import { revealUnmountedLazy } from '../src/lib/lazyMount'
 
 /**
  * Guards the basicMath/intro course: the hub article (intro/index.md) linking the
- * 26 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 32 «درصد»).
+ * 27 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 33 «محاسبه درصد یک عدد»).
  * Each topic article carries its own lessons, solved examples, exercises, the typed
  * fill-in quiz, the MCQ set (each question exactly 4 options, each valid) and, through
  * the `ai: true` frontmatter, the two AI section buttons shown under the article body.
@@ -49,6 +49,7 @@ const TOPIC_SLUGS = [
   'proportion',
   'proportion-problems',
   'percent',
+  'percent-of-number',
 ] as const
 
 const HUB_FILE = 'content/sem1/basicMath/intro/index.md'
@@ -1122,6 +1123,40 @@ describe('basicMath/intro course articles', () => {
     // Successive-discount trap (local index 15): wrong pick is the summed-discount trap «۷۰۰»;
     // the correct answer «۷۲۰» is the fourth option.
     const trap = mcqQuestions()[15]
+    click(optionsOf(trap)[0])
+    expect(trap.dataset.status).toBe('wrong')
+    expect(optionsOf(trap)[0].dataset.state).toBe('wrong')
+    expect(optionsOf(trap)[3].dataset.state).toBe('correct')
+  })
+
+  it('renders topic 33 (محاسبه درصد یک عدد) with a working 20-question quiz', async () => {
+    await renderTopic('percent-of-number')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(20), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۲۰ سؤال')
+
+    // The typed fill-in quiz renders its 8 inputs; the three number lines and the
+    // two Cartesian figures (20% strip, mental-breakdown stacked bar) mount.
+    expect(container.querySelectorAll('input')).toHaveLength(8)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(3)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(2)
+
+    // Formula question (local index 0): correct pick is the second option (why we divide by 100).
+    const formula = mcqQuestions()[0]
+    click(optionsOf(formula)[1])
+    expect(formula.dataset.status).toBe('correct')
+    expect(formula.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+
+    // Percent-of-percent trap (local index 18): wrong pick is the summed-percent trap «۶۳۰»;
+    // the correct answer «۹۰» is the fourth option.
+    const trap = mcqQuestions()[18]
     click(optionsOf(trap)[0])
     expect(trap.dataset.status).toBe('wrong')
     expect(optionsOf(trap)[0].dataset.state).toBe('wrong')

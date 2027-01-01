@@ -1699,4 +1699,4 @@ $0.15\times300=45$ گرم نمک. گزینهٔ ۲۵۵ گرم مقدار **آب**
 :::
 :::
 
-مبحث قبلی: [۳۱. حل مسائل تناسب](/media/sem1/basicMath/intro/proportion-problems) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۳۱. حل مسائل تناسب](/media/sem1/basicMath/intro/proportion-problems) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۳. محاسبه درصد یک عدد](/media/sem1/basicMath/intro/percent-of-number)
