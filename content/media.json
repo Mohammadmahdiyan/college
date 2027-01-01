@@ -479,6 +479,86 @@
     "name": "۶۴. ساده‌سازی رادیکال",
     "route": "/media/sem1/basicMath/intro/simplifying-radicals"
   },
+  "sem1/basicMath/intro/concept-of-variable": {
+    "date": "2027-02-18",
+    "updated": "2027-02-18",
+    "completed": true,
+    "published": true,
+    "name": "۶۵. مفهوم متغیر",
+    "route": "/media/sem1/basicMath/intro/concept-of-variable"
+  },
+  "sem1/basicMath/intro/concept-of-coefficient": {
+    "date": "2027-02-19",
+    "updated": "2027-02-19",
+    "completed": true,
+    "published": true,
+    "name": "۶۶. مفهوم ضریب",
+    "route": "/media/sem1/basicMath/intro/concept-of-coefficient"
+  },
+  "sem1/basicMath/intro/algebraic-term": {
+    "date": "2027-02-20",
+    "updated": "2027-02-20",
+    "completed": true,
+    "published": true,
+    "name": "۶۷. جمله جبری",
+    "route": "/media/sem1/basicMath/intro/algebraic-term"
+  },
+  "sem1/basicMath/intro/algebraic-expression": {
+    "date": "2027-02-21",
+    "updated": "2027-02-21",
+    "completed": true,
+    "published": true,
+    "name": "۶۸. عبارت جبری",
+    "route": "/media/sem1/basicMath/intro/algebraic-expression"
+  },
+  "sem1/basicMath/intro/like-terms": {
+    "date": "2027-02-22",
+    "updated": "2027-02-22",
+    "completed": true,
+    "published": true,
+    "name": "۶۹. جمله‌های متشابه",
+    "route": "/media/sem1/basicMath/intro/like-terms"
+  },
+  "sem1/basicMath/intro/simplifying-algebraic-expressions": {
+    "date": "2027-02-23",
+    "updated": "2027-02-23",
+    "completed": true,
+    "published": true,
+    "name": "۷۰. ساده‌سازی عبارت جبری",
+    "route": "/media/sem1/basicMath/intro/simplifying-algebraic-expressions"
+  },
+  "sem1/basicMath/intro/distributive-property": {
+    "date": "2027-02-24",
+    "updated": "2027-02-24",
+    "completed": true,
+    "published": true,
+    "name": "۷۱. خاصیت توزیعی",
+    "route": "/media/sem1/basicMath/intro/distributive-property"
+  },
+  "sem1/basicMath/intro/multiplying-algebraic-expressions": {
+    "date": "2027-02-25",
+    "updated": "2027-02-25",
+    "completed": true,
+    "published": true,
+    "name": "۷۲. ضرب عبارت‌های جبری",
+    "route": "/media/sem1/basicMath/intro/multiplying-algebraic-expressions"
+  },
+  "sem1/basicMath/intro/substituting-numbers": {
+    "date": "2027-02-26",
+    "updated": "2027-02-26",
+    "completed": true,
+    "published": true,
+    "name": "۷۳. جای‌گذاری عدد در عبارت جبری",
+    "route": "/media/sem1/basicMath/intro/substituting-numbers"
+  },
+  "sem1/basicMath/intro/evaluating-algebraic-expressions": {
+    "date": "2027-02-27",
+    "updated": "2027-02-27",
+    "completed": true,
+    "published": true,
+    "name": "۷۴. محاسبه مقدار عددی عبارت",
+    "route": "/media/sem1/basicMath/intro/evaluating-algebraic-expressions"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

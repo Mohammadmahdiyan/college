@@ -435,4 +435,4 @@ $\frac{5}{3}$
 
 ::::
 
-مبحث قبلی: [۶۳. قوانین توان‌ها](/media/sem1/basicMath/intro/power-laws) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · فصلِ ۸ در اینجا پایان می‌یابد؛ ادامهٔ مرحلهٔ دوم در فهرستِ مباحث می‌آید.
+مبحث قبلی: [۶۳. قوانین توان‌ها](/media/sem1/basicMath/intro/power-laws) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۶۵. مفهوم متغیر](/media/sem1/basicMath/intro/concept-of-variable)

@@ -81,6 +81,16 @@ const TOPIC_SLUGS = [
   'negative-zero-powers',
   'power-laws',
   'simplifying-radicals',
+  'concept-of-variable',
+  'concept-of-coefficient',
+  'algebraic-term',
+  'algebraic-expression',
+  'like-terms',
+  'simplifying-algebraic-expressions',
+  'distributive-property',
+  'multiplying-algebraic-expressions',
+  'substituting-numbers',
+  'evaluating-algebraic-expressions',
 ] as const
 
 const HUB_FILE = 'content/sem1/basicMath/intro/index.md'
@@ -1890,6 +1900,206 @@ it('renders topic 36 (پایه و نما) with a working 12-question quiz', asyn
 
   it('renders topic 64 (ساده‌سازی رادیکال) with a working 12-question quiz and 0 geometry figure(s)', async () => {
     await renderTopic('simplifying-radicals')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 65 (مفهوم متغیر) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('concept-of-variable')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 66 (مفهوم ضریب) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('concept-of-coefficient')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 67 (جمله جبری) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('algebraic-term')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 68 (عبارت جبری) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('algebraic-expression')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 69 (جمله‌های متشابه) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('like-terms')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 70 (ساده‌سازی عبارت جبری) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('simplifying-algebraic-expressions')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 71 (خاصیت توزیعی) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('distributive-property')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 72 (ضرب عبارت‌های جبری) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('multiplying-algebraic-expressions')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 73 (جای‌گذاری عدد در عبارت جبری) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('substituting-numbers')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۱۲ سؤال')
+
+    // The typed fill-in quiz renders its 7 inputs; the article's geometry figures render publicly.
+    expect(container.querySelectorAll('input')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-geometry-public]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(0)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(0)
+  })
+
+  it('renders topic 74 (محاسبه مقدار عددی عبارت) with a working 12-question quiz and 0 geometry figure(s)', async () => {
+    await renderTopic('evaluating-algebraic-expressions')
     await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(12), { timeout: 60000 })
     expect(container.textContent).not.toContain(':::')
 
