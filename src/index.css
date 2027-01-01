@@ -1674,6 +1674,10 @@ mjx-container {
 .md-math-block {
   direction: ltr;
 }
+/* Standalone math lines (a formula with at most a short label): centred. */
+.article-body :is(p, td, th, li).md-math-line {
+  text-align: center;
+}
 .article-body :is(code, kbd, samp) {
   direction: ltr;
   unicode-bidi: isolate;

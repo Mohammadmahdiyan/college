@@ -61,6 +61,7 @@ import { MathBlock } from './mdx/MathBlock'
 import { HonorificMark } from './math/HonorificMark'
 import { ChatMessage, ChatThread } from './mdx/ChatBlocks'
 import { normalizeDirectiveFences } from '../lib/directives'
+import { applyMathLineCentering } from '../lib/mathLine'
 import { QUOTE_EXPAND_EVENT, normalizeQuotes } from '../lib/quotes'
 import { highlightCode } from '../lib/highlight'
 import { confirmAdultAccess, isAdultConfirmed, rejectAdultAccess } from '../lib/adultAccess'
@@ -837,6 +838,13 @@ export function MarkdownRenderer({ markdown, className, onTextReady }: MarkdownR
   useEffect(() => {
     onTextReadyRef.current = onTextReady
   })
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Centre standalone math lines (a formula with at most a short label) once
+  // the processed content is mounted; see src/lib/mathLine.ts.
+  useLayoutEffect(() => {
+    if (containerRef.current && rendered?.source === markdown) applyMathLineCentering(containerRef.current)
+  }, [rendered, markdown])
 
   useEffect(() => {
     let cancelled = false
@@ -878,6 +886,7 @@ export function MarkdownRenderer({ markdown, className, onTextReady }: MarkdownR
 
   return (
     <div
+      ref={containerRef}
       className={clsx(
         'article-body prose max-w-none text-start [--tw-prose-body:var(--text)] [--tw-prose-bold:var(--text)] [--tw-prose-bullets:var(--brand)] [--tw-prose-captions:var(--text-muted)] [--tw-prose-counters:var(--brand)] [--tw-prose-headings:var(--text)] [--tw-prose-hr:var(--border-light)] [--tw-prose-links:var(--info)] [--tw-prose-quote-borders:var(--border-strong)] [--tw-prose-quotes:var(--text-muted)] [--tw-prose-td-borders:var(--border-light)] [--tw-prose-th-borders:var(--border-strong)]',
         'prose-headings:text-start prose-p:text-start prose-ol:ps-6 prose-ul:ps-6',
