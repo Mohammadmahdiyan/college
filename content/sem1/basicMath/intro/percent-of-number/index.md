@@ -1399,4 +1399,4 @@ $50\%$ از ($20\%$ از ۹۰۰) چقدر است؟
 :::
 :::
 
-مبحث قبلی: [۳۲. درصد](/media/sem1/basicMath/intro/percent) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۳۲. درصد](/media/sem1/basicMath/intro/percent) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۴. افزایش و کاهش درصدی](/media/sem1/basicMath/intro/percent-increase-decrease)
