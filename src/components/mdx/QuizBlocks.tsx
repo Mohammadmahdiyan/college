@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import { toast } from 'react-toastify'
 import { CheckCircle2, ClipboardCheck, Lightbulb, ScrollText, XCircle } from 'lucide-react'
 import { isQuizAnswerCorrect } from '../../lib/quiz'
+import { InlineMathText } from '../math/InlineMathText'
 
 /**
  * The article "آزمون و سنجش یادگیری" block: a titled section of interactive questions, each checking its own answer.
@@ -139,7 +140,11 @@ export function QuizQuestion({ answer = '', accept, hint, children }: QuizQuesti
         )}
       </div>
 
-      {hintShown && hint && <p className="mt-1.5 text-xs leading-6 text-[var(--text-secondary)]">راهنمایی: {hint}</p>}
+      {hintShown && hint && (
+        <p className="mt-1.5 text-xs leading-6 text-[var(--text-secondary)]">
+          راهنمایی: <InlineMathText text={hint} />
+        </p>
+      )}
 
       {revealed && (
         <p className="mt-1.5 text-xs leading-6 text-[var(--text-secondary)]">
