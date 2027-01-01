@@ -11,7 +11,7 @@ import { revealUnmountedLazy } from '../src/lib/lazyMount'
 
 /**
  * Guards the basicMath/intro course: the hub article (intro/index.md) linking the
- * 23 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 29 «نسبت»).
+ * 24 topic articles (intro/<slug>/index.md; topics 6 «مفهوم مجهول و متغیر» … 30 «تناسب»).
  * Each topic article carries its own lessons, solved examples, exercises, the typed
  * fill-in quiz, the MCQ set (each question exactly 4 options, each valid) and, through
  * the `ai: true` frontmatter, the two AI section buttons shown under the article body.
@@ -46,6 +46,7 @@ const TOPIC_SLUGS = [
   'decimal-operations',
   'fraction-decimal-conversion',
   'ratio',
+  'proportion',
 ] as const
 
 const HUB_FILE = 'content/sem1/basicMath/intro/index.md'
@@ -148,12 +149,12 @@ function click(element: HTMLElement): void {
 }
 
 describe('basicMath/intro course articles', () => {
-  it('has a hub article linking all 23 topics in course order and carrying no heavy content', async () => {
+  it('has a hub article linking every topic in course order and carrying no heavy content', async () => {
     await renderShell(bodyOf(HUB_FILE))
     // The hub has no lazy blocks: its links are the whole page.
     await vi.waitFor(
       () =>
-        expect(container.querySelectorAll('a[href^="/media/sem1/basicMath/intro/"]')).toHaveLength(23),
+        expect(container.querySelectorAll('a[href^="/media/sem1/basicMath/intro/"]')).toHaveLength(TOPIC_SLUGS.length),
       { timeout: 60000 },
     )
     const hrefs = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/media/sem1/basicMath/intro/"]')).map(
@@ -1022,6 +1023,39 @@ describe('basicMath/intro course articles', () => {
     click(optionsOf(agesQ)[2])
     expect(agesQ.dataset.status).toBe('correct')
     expect(agesQ.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
+  })
+
+  it('renders topic 30 (تناسب) with a working 20-question quiz', async () => {
+    await renderTopic('proportion')
+    await vi.waitFor(() => expect(mcqQuestions()).toHaveLength(20), { timeout: 60000 })
+    expect(container.textContent).not.toContain(':::')
+
+    // Every question of this article is valid (4 options, answerable).
+    for (const question of mcqQuestions()) {
+      expect(question.dataset.status).toBe('unanswered')
+      expect(question.hasAttribute('data-mcq-invalid')).toBe(false)
+      expect(optionsOf(question)).toHaveLength(4)
+    }
+    expect(container.textContent).toContain('از ۲۰ سؤال')
+
+    // The typed fill-in quiz renders its 8 inputs; the two number-line figures and the
+    // three cartesian charts (direct, inverse, comparison) mount.
+    expect(container.querySelectorAll('input')).toHaveLength(8)
+    expect(container.querySelectorAll('[data-numberline]')).toHaveLength(2)
+    expect(container.querySelectorAll('[data-cartesian-public]')).toHaveLength(3)
+
+    // Definition question (local index 0): wrong pick «جمعِ دو نسبت» → wrong feedback, correct is index 0.
+    const definition = mcqQuestions()[0]
+    click(optionsOf(definition)[1])
+    expect(definition.dataset.status).toBe('wrong')
+    expect(optionsOf(definition)[1].dataset.state).toBe('wrong')
+    expect(optionsOf(definition)[0].dataset.state).toBe('correct')
+
+    // Unknown-term question $x:8=3:12$ (local index 4): correct pick «۲» (index 1) → correct feedback.
+    const unknown = mcqQuestions()[4]
+    click(optionsOf(unknown)[1])
+    expect(unknown.dataset.status).toBe('correct')
+    expect(unknown.textContent).toContain('آفرین! پاسخ شما کاملاً صحیح است.')
   })
 
   it('renders the two AI section buttons shown under an ai:true topic article', async () => {
