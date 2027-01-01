@@ -58,7 +58,7 @@ $$
 \sin 30^{\circ} = \frac{1}{2}, \qquad \cos^{2}\alpha + \sin^{2}\alpha = 1, \qquad \sin 2\alpha = 2 \sin\alpha \cos\alpha
 $$
 
-زاویه و هندسه: $\angle ABC$، $\triangle ABC$، $\overline{AB}$، $AB \perp CD$، $AB \parallel CD$، $\pi$ رادیان $= 180^{\circ}$
+زاویه و هندسه: $\angle ABC$، $\triangle ABC$، $\overline{AB}$، $AB \perp CD$، $AB \parallel CD$، $\pi$ رادیان = $180^{\circ}$
 
 ## دنباله حسابی و هندسی
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type CSSProperties } from 'react'
 import { clsx } from 'clsx'
 import {
   fontStack,
@@ -922,7 +922,7 @@ export function CartesianChart({
                 return (
                   <g key={`tx-${value}`}>
                     <line x1={x} y1={xAxisY - 3} x2={x} y2={xAxisY + 3} stroke={axisColorX} strokeWidth="1" />
-                    <text x={x} y={xAxisY + (xAxisY > layout.height - 30 ? -7 : data.axes.tickSize + 4)} textAnchor="middle" data-tick-x={value}>
+                    <text x={x} y={xAxisY + (xAxisY > layout.height - 30 ? -7 : data.axes.tickSize + 4)} data-tick-x={value} {...persianTextProps(formatNumber(value), 'middle')}>
                       {formatNumber(value)}
                     </text>
                   </g>
@@ -939,7 +939,7 @@ export function CartesianChart({
                 return (
                   <g key={`ty-${value}`}>
                     <line x1={yAxisX - 3} y1={y} x2={yAxisX + 3} y2={y} stroke={axisColorY} strokeWidth="1" />
-                    <text x={yAxisX - 7} y={y + 4} textAnchor="end" data-tick-y={value}>
+                    <text x={yAxisX - 7} y={y + 4} data-tick-y={value} {...persianTextProps(formatNumber(value), 'end')}>
                       {formatNumber(value)}
                     </text>
                   </g>
@@ -1013,7 +1013,7 @@ export function CartesianChart({
                   fontSize={data.display.fontSize}
                   fontWeight="700"
                   fill={point.color}
-                  textAnchor={point.labelDx < 0 ? 'end' : 'start'}
+                  {...persianTextProps(labelText, point.labelDx < 0 ? 'end' : 'start')}
                   aria-hidden="true"
                   data-point-label-text="true"
                 >
@@ -1121,7 +1121,7 @@ export function CartesianChart({
             {legendItems.slice(0, 7).map((item, index) => (
               <g key={item.id} transform={`translate(${layout.clipX + 16}, ${layout.clipY + 22 + index * 18})`} data-function-id={item.id}>
                 <line x1="0" y1="-4" x2="18" y2="-4" stroke={item.color} strokeWidth={item.width} strokeDasharray={shapeDashArray(item.dash, item.width)} />
-                <text x="24" y="0" fill={theme.text}>{item.label}</text>
+                <text x="24" y="0" fill={theme.text} {...persianTextProps(item.label)}>{item.label}</text>
               </g>
             ))}
           </g>
@@ -1307,6 +1307,24 @@ function BezierShape({
   )
 }
 
+/**
+ * SVG <text> is laid out LTR by default, which scrambles Arabic-script labels
+ * (e.g. a trailing ٪ jumps ahead of its number). For such text use
+ * direction:rtl and swap start/end anchors so the visual box stays exactly
+ * where the author placed it. Non-Arabic text is returned unchanged.
+ */
+function persianTextProps(text: string, anchor?: 'start' | 'middle' | 'end'): { textAnchor?: 'start' | 'middle' | 'end'; style?: CSSProperties } {
+  if (!/[\u0621-\u064A\u066E-\u06D3\u06F0-\u06F9\uFB50-\uFEFF]/.test(text)) return { textAnchor: anchor, style: undefined }
+  // Pure Persian-numeric tokens (e.g. ۲۵٪) keep LTR order in SVG under plain
+  // direction:rtl, so force their level with bidi-override. Text containing
+  // letters (or Latin runs) uses normal RTL bidi, which resolves correctly.
+  const numericOnly = !/[\u0621-\u064A\u066E-\u06D3\uFB50-\uFEFFA-Za-z0-9]/.test(text)
+  return {
+    textAnchor: anchor === 'middle' ? 'middle' : anchor === 'end' ? 'start' : 'end',
+    style: numericOnly ? { direction: 'rtl', unicodeBidi: 'bidi-override' } : { direction: 'rtl', unicodeBidi: 'isolate' },
+  }
+}
+
 function TextShape({
   shape,
   layout,
@@ -1322,6 +1340,7 @@ function TextShape({
 }) {
   const position = toSvg(layout, shape.points[0] ?? { x: 0, y: 0 })
   const text = shape.text?.trim() || 'برچسب'
+  const rtlProps = persianTextProps(text)
   return (
     <text
       x={position.x}
@@ -1331,7 +1350,8 @@ function TextShape({
       fontWeight="700"
       fill={shape.color}
       opacity={common.opacity as number}
-      style={{ cursor: 'pointer', userSelect: 'none' }}
+      textAnchor={rtlProps.textAnchor}
+      style={{ cursor: 'pointer', userSelect: 'none', ...rtlProps.style }}
       onPointerDown={common.onPointerDown as (event: ReactPointerEvent<SVGTextElement>) => void}
       onPointerEnter={common.onPointerEnter as () => void}
       onPointerLeave={common.onPointerLeave as () => void}
@@ -1589,6 +1609,7 @@ function ChartFunctions({
                 fontFamily={fontStack(data.display.fontFamily)}
                 fontSize={data.display.fontSize}
                 fill={item.color}
+                {...persianTextProps(item.label)}
               >
                 {item.label}
               </text>
