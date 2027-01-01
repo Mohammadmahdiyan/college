@@ -1118,4 +1118,4 @@ $6$ از $2$ بزرگ‌تر است، پس درست است
 
 :::
 
-مبحث قبلی: [۳۰. تناسب](/media/sem1/basicMath/intro/proportion) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۳۰. تناسب](/media/sem1/basicMath/intro/proportion) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۳۲. درصد](/media/sem1/basicMath/intro/percent)
