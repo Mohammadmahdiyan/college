@@ -407,6 +407,78 @@
     "name": "۵۵. میانگین",
     "route": "/media/sem1/basicMath/intro/mean"
   },
+  "sem1/basicMath/intro/rational-numbers": {
+    "date": "2027-02-09",
+    "updated": "2027-02-09",
+    "completed": true,
+    "published": true,
+    "name": "۵۶. اعداد گویا",
+    "route": "/media/sem1/basicMath/intro/rational-numbers"
+  },
+  "sem1/basicMath/intro/irrational-numbers": {
+    "date": "2027-02-10",
+    "updated": "2027-02-10",
+    "completed": true,
+    "published": true,
+    "name": "۵۷. اعداد گنگ",
+    "route": "/media/sem1/basicMath/intro/irrational-numbers"
+  },
+  "sem1/basicMath/intro/real-numbers": {
+    "date": "2027-02-11",
+    "updated": "2027-02-11",
+    "completed": true,
+    "published": true,
+    "name": "۵۸. اعداد حقیقی",
+    "route": "/media/sem1/basicMath/intro/real-numbers"
+  },
+  "sem1/basicMath/intro/absolute-value": {
+    "date": "2027-02-12",
+    "updated": "2027-02-12",
+    "completed": true,
+    "published": true,
+    "name": "۵۹. قدر مطلق",
+    "route": "/media/sem1/basicMath/intro/absolute-value"
+  },
+  "sem1/basicMath/intro/comparing-negative-positive": {
+    "date": "2027-02-13",
+    "updated": "2027-02-13",
+    "completed": true,
+    "published": true,
+    "name": "۶۰. مقایسه اعداد منفی و مثبت",
+    "route": "/media/sem1/basicMath/intro/comparing-negative-positive"
+  },
+  "sem1/basicMath/intro/integer-powers": {
+    "date": "2027-02-14",
+    "updated": "2027-02-14",
+    "completed": true,
+    "published": true,
+    "name": "۶۱. توان‌های صحیح",
+    "route": "/media/sem1/basicMath/intro/integer-powers"
+  },
+  "sem1/basicMath/intro/negative-zero-powers": {
+    "date": "2027-02-15",
+    "updated": "2027-02-15",
+    "completed": true,
+    "published": true,
+    "name": "۶۲. توان منفی و توان صفر",
+    "route": "/media/sem1/basicMath/intro/negative-zero-powers"
+  },
+  "sem1/basicMath/intro/power-laws": {
+    "date": "2027-02-16",
+    "updated": "2027-02-16",
+    "completed": true,
+    "published": true,
+    "name": "۶۳. قوانین توان‌ها",
+    "route": "/media/sem1/basicMath/intro/power-laws"
+  },
+  "sem1/basicMath/intro/simplifying-radicals": {
+    "date": "2027-02-17",
+    "updated": "2027-02-17",
+    "completed": true,
+    "published": true,
+    "name": "۶۴. ساده‌سازی رادیکال",
+    "route": "/media/sem1/basicMath/intro/simplifying-radicals"
+  },
   "sem1/basicMath/ses1": {
     "date": "2026-12-10",
     "updated": "2026-12-10",

@@ -480,4 +480,4 @@ $$\frac{a+b+c}{3}$$
 
 ::::
 
-مبحث قبلی: [۵۴. نمودار](/media/sem1/basicMath/intro/charts) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro)
+مبحث قبلی: [۵۴. نمودار](/media/sem1/basicMath/intro/charts) · [فهرست همهٔ مباحث](/media/sem1/basicMath/intro) · مبحث بعدی: [۵۶. اعداد گویا](/media/sem1/basicMath/intro/rational-numbers)
